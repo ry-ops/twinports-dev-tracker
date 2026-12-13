@@ -1,0 +1,66 @@
+name: Build and deploy
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # daily, 11:17 UTC (early morning in the Twin Ports)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache agenda PDFs
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/raw
+            data/raw-superior
+            data/geocache.json
+          key: agendas-${{ github.run_id }}
+          restore-keys: agendas-
+      - name: Install pdftotext
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Run pipeline
+        run: ./run.sh
+      - name: Fail if a city came back empty
+        run: |
+          python3 -I - <<'PY'
+          import json, sys
+          items = json.load(open("data/items.json"))
+          for city in ("Duluth", "Superior"):
+              n = sum(1 for i in items if i.get("city") == city)
+              print(city, n)
+              if n == 0:
+                  sys.exit(f"no items for {city}: a scraper probably broke")
+          PY
+      - name: Commit data changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/items.json
+          git diff --cached --quiet || git commit -m "Update data $(date -u +%F)" && git push || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

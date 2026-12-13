@@ -1,0 +1,31 @@
+"""Privacy pass before publishing: drop items filed by private individuals that aren't commercial
+leads, and strip agents' names. usage: redact.py in.json > out.json"""
+import json, re, sys
+
+BUSINESS = re.compile(r"\b(LLC|L\.L\.C|Inc|Corp|Corporation|Company|Co\.|PA|Partners|Group|Associates|Architects|Engineers|"
+                      r"Construction|Builders|Properties|Holdings|Services|City|County|State|ISD|District|Church|Fellowship|"
+                      r"Power|Society|Firm|Authority|Department|Trust|Bank|Hospital|University|College|School|Coffee|Pizza|"
+                      r"Smokehaus|Design|Drafting|Bar|Grill|Pub|Tavern|Liquor|Market|Marketplace|Studio|Spa|Salon|Arena|"
+                      r"Western|Brewing|Hotel|Clinic|Center|Development|Utilities|Railroad|Railway|Dirt|CHUM|Hanft)\b", re.I)
+PERSON = re.compile(r"^[A-Z][A-Za-z'’.-]+(?: [A-Z]\.?)?(?: [A-Z][A-Za-z'’.-]+)+(?: and [A-Z][A-Za-z'’.-]+(?: [A-Z][A-Za-z'’.-]+)*)?$")
+
+def is_person(name):
+    return bool(name) and not BUSINESS.search(name) and bool(PERSON.match(name.strip()))
+
+def person_in_title(t):
+    m = re.search(r"\b(?:by|on behalf of(?: the)?)\s+([A-Z][^,.;\[]+?)\.?(?:\s+CSM|\s*$|,)", t)
+    by = re.search(r"([A-Z][a-z]+ [A-Z][a-z]+)[’']s Request", t)
+    return (m and is_person(m.group(1).strip())) or (by and is_person(by.group(1)))
+
+items, out = json.load(open(sys.argv[1])), []
+for it in items:
+    for k in ("title", "action"):
+        if it.get(k): it[k] = re.sub(r"\s*\(Agent:[^)]*\)", "", it[k])
+    private = is_person(it.get("applicant")) or person_in_title(it.get("title", ""))
+    if private and not it.get("lead"):
+        continue
+    if private:
+        it["applicant"] = None
+    out.append(it)
+json.dump(out, sys.stdout, indent=1)
+print(f"redact: kept {len(out)} of {len(items)}", file=sys.stderr)

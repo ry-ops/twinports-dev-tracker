@@ -1,0 +1,9 @@
+data/raw/
+data/raw-superior/
+data/meetings.json
+data/duluth.json
+data/superior.json
+data/all*.json
+public/
+__pycache__/
+data/geocache.json

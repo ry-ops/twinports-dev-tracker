@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Ports development tracker</title>
+<meta name="claude:search" content="A prototype development tracker for Duluth, Minnesota and Superior, Wisconsin, built from a year of city planning and council agendas. It shows a schematic map of project locations beside a list of commercial leads, plus a searchable, filterable table of every agenda item with links to the source agenda. Similar to a real-estate development news tracker or a planning-permit watch list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--mut:light-dark(#4c5d72,#9fb0c4);--sky:light-dark(#1f6fa8,#123a5c);--onsky:#ffffff;--acc:#ff7a1a;--line:light-dark(#dbe3ec,#22364d);--land:light-dark(#eef2f6,#14263b);--water:light-dark(#4fb3e8,#1d5d8a);--card:light-dark(#f5f8fb,#102238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--sky);color:var(--onsky);padding:28px 0 24px}
+header p{max-width:68ch;margin:10px 0 0;opacity:.92}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:20px}
+.figs div{font-size:14px}.figs b{display:block;font:600 34px/1.1 Outfit,sans-serif}
+.figs .hot b{color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:24px 0}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;aspect-ratio:4/3;display:block;background:var(--land);border-radius:10px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.leads{display:grid;gap:10px;align-content:start}
+.lead{background:var(--card);border-radius:10px;padding:12px 14px;cursor:pointer;border:2px solid transparent}
+.lead:hover,.lead.on{border-color:var(--acc)}
+.lead b{display:block}.lead span{font-size:14px;color:var(--mut)}
+section{padding:8px 0 32px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+input,select{font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input{flex:1 1 220px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:600;color:var(--mut);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.hot td:first-child{box-shadow:inset 4px 0 var(--acc)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#10223a;font-weight:600;white-space:nowrap}
+footer{background:var(--sky);color:var(--onsky);padding:24px 0;font-size:14px}
+footer p{max-width:75ch;margin:0 0 8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1 id="headline">Commercial leads in a year of Twin Ports filings</h1>
+<p>Development items from the last 12 months of public agendas: Duluth's Planning Commission, and Superior's Plan Commission, Common Council and Redevelopment Authority. Commercial projects, new business licenses and small business grants are marked in orange.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<div class="wrap main">
+<div>
+<svg id="map" role="img" aria-label="Schematic map of Duluth and Superior showing agenda item locations"></svg>
+<p class="note">Water outlines from US Census TIGER data. Points are geocoded with the US Census geocoder; items listed only by parcel number aren't mapped.</p>
+</div>
+<div>
+<h2>Commercial leads</h2>
+<div class="ctl" id="leadcity"></div>
+<div class="leads" id="leads"></div>
+</div>
+</div>
+
+<section><div class="wrap">
+<h2>All agenda items</h2>
+<div class="ctl">
+<input id="q" type="search" placeholder="Search address, applicant or title" aria-label="Search">
+<select id="type" aria-label="Filter by type"><option value="">All types</option></select>
+<select id="city" aria-label="Filter by city"><option value="">Both cities</option><option>Duluth</option><option>Superior</option></select>
+<select id="kind" aria-label="Filter by kind"><option value="">Projects and policy</option><option value="project">Projects only</option><option value="policy">Policy only</option><option value="lead">Commercial leads only</option></select>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Meeting</th><th>City</th><th>Project</th><th>Location</th><th>Applicant</th><th>Type</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="count"></p>
+</div></section>
+
+<footer><div class="wrap">
+<p>Prototype. Sources: duluth-mn.legistar.com (Duluth Planning Commission) and superiorwi.gov/AgendaCenter (Superior Plan Commission, Common Council, Redevelopment Authority). Projects that need no public hearing or license, such as a coffee shop on already-zoned land, only appear in building permits, which neither city publishes in bulk.</p>
+<p>Story: <a href="genesis.html">Genesis Attachments is buying the city land beside its Connors Point plant</a>.</p>
+<p>Built <span id="built"></span>. Items filed by private individuals that aren't commercial leads are left out. <a href="https://github.com/ry-ops/twinports-dev-tracker">Source code</a>.</p>
+</div></footer>
+
+<script>
+{
+const D = /*DATA*/[];
+const BUILT = "/*BUILT*/";
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const projects = D.filter(d => d.kind === 'project'), leads = D.filter(d => d.lead);
+const meetings = new Set(D.map(d => d.meeting_date)).size;
+document.getElementById('built').textContent = BUILT;
+document.getElementById('headline').textContent = `${leads.length} commercial leads in a year of Twin Ports filings`;
+document.getElementById('figs').innerHTML = [
+  ['hot', leads.length, 'commercial leads'], ['', projects.length, 'project items'],
+  ['', D.filter(d => d.city === 'Duluth').length, 'Duluth items'], ['', D.filter(d => d.city === 'Superior').length, 'Superior items'], ['', meetings, 'meeting dates']
+].map(([c, n, l]) => `<div class="${c}"><b>${n}</b>${l}</div>`).join('');
+
+// leads list (newest first)
+const leadsEl = document.getElementById('leads');
+const sortedLeads = [...leads].sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+let leadCity = '';
+try { leadCity = localStorage.getItem('tp-leadcity') || ''; } catch (e) {}
+const lc = document.getElementById('leadcity');
+function showLeads() {
+  lc.innerHTML = ['', 'Duluth', 'Superior'].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === leadCity}">${c || 'Both'} (${sortedLeads.filter(d => !c || d.city === c).length})</button>`).join('');
+  leadsEl.innerHTML = sortedLeads.map((d, i) => leadCity && d.city !== leadCity ? '' : `<div class="lead" tabindex="0" data-i="${i}"><b>${esc(d.applicant || d.action)}</b><span>${esc(d.city)} · ${esc(d.action)}${d.location ? ' · ' + esc(d.location) : ''} · ${fmt(d.meeting_date)}</span></div>`).join('');
+}
+lc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; leadCity = b.dataset.c; try { localStorage.setItem('tp-leadcity', leadCity); } catch (e) {} sel = -1; showLeads(); draw(); });
+
+// schematic map
+const svg = document.getElementById('map');
+const WATER = /*WATER*/[];
+const LABELS = [['Duluth',-92.16,46.80],['Superior, WI',-92.06,46.675],['Lake Superior',-91.98,46.80],['St. Louis Bay',-92.17,46.738]];
+let sel = -1;
+showLeads();
+function draw() {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w) return;
+  const lon0 = -92.29, lon1 = -91.96, lat0 = 46.645, lat1 = 46.86, k = Math.cos(46.75 * Math.PI / 180);
+  const s = Math.min(w / ((lon1 - lon0) * k), h / (lat1 - lat0));
+  const ox = (w - (lon1 - lon0) * k * s) / 2, oy = (h - (lat1 - lat0) * s) / 2;
+  const P = (lon, lat) => [ox + (lon - lon0) * k * s, oy + (lat1 - lat) * s];
+  const path = pts => 'M' + pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+  const pts = D.filter(d => d.lat);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = `<path d="${WATER.map(path).join('')}" fill="var(--water)" fill-rule="evenodd"/>` +
+    LABELS.map(([t, lo, la]) => { const [x, y] = P(lo, la); return `<text x="${x}" y="${y}" font-size="14" font-family="Outfit,sans-serif" fill="var(--mut)" text-anchor="middle">${t}</text>`; }).join('') +
+    pts.filter(d => !d.lead).map(d => { const [x, y] = P(d.lon, d.lat); return `<circle cx="${x}" cy="${y}" r="5" fill="var(--ink)" opacity=".55"><title>${esc(d.title)}</title></circle>`; }).join('') +
+    sortedLeads.map((d, i) => { if (!d.lat || (leadCity && d.city !== leadCity)) return ''; const [x, y] = P(d.lon, d.lat); return `<circle cx="${x}" cy="${y}" r="${i === sel ? 11 : 7}" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"><title>${esc(d.applicant || '')}: ${esc(d.title)}</title></circle>`; }).join('');
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+const pick = el => { sel = sel === +el.dataset.i ? -1 : +el.dataset.i; leadsEl.querySelectorAll('.lead').forEach(e => e.classList.toggle('on', +e.dataset.i === sel)); draw(); };
+leadsEl.addEventListener('click', e => { const el = e.target.closest('.lead'); if (el) pick(el); });
+leadsEl.addEventListener('keydown', e => { const el = e.target.closest('.lead'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(el); } });
+
+// table
+const typeSel = document.getElementById('type');
+typeSel.innerHTML += [...new Set(D.map(d => d.type))].sort().map(t => `<option>${esc(t)}</option>`).join('');
+const q = document.getElementById('q'), kind = document.getElementById('kind'), city = document.getElementById('city');
+function render() {
+  const s = q.value.trim().toLowerCase(), t = typeSel.value, k = kind.value, c = city.value;
+  const rows = D.filter(d => (!c || d.city === c) && (!t || d.type === t) && (!k || (k === 'lead' ? d.lead : d.kind === k)) &&
+    (!s || [d.title, d.location, d.applicant, d.file].join(' ').toLowerCase().includes(s)))
+    .sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+  document.getElementById('rows').innerHTML = rows.map(d => `<tr class="${d.lead ? 'hot' : ''}"><td>${fmt(d.meeting_date)}</td><td>${esc(d.city)}</td><td>${esc(d.action)}${d.lead ? ' <span class="tag">lead</span>' : ''}</td><td>${esc(d.location)}</td><td>${esc(d.applicant)}</td><td>${esc(d.type)}</td><td>${d.source ? `<a href="${esc(d.source)}">${esc(d.file)}</a>` : esc(d.file)}</td></tr>`).join('');
+  document.getElementById('count').textContent = `${rows.length} of ${D.length} items`;
+}
+[q, typeSel, kind, city].forEach(el => el.addEventListener('input', render));
+render();
+}
+</script>
+</body>
+</html>
