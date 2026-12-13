@@ -1,4 +1,5 @@
-"""Normalize Superior items to the Duluth schema and merge. usage: combine.py duluth.json superior.json > all.json"""
+"""Normalize Superior items to the Duluth schema and merge.
+usage: combine.py duluth.json superior.json [already-normalized.json ...] > all.json"""
 import json, re, sys
 duluth, sup = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
 for d in duluth: d.setdefault("city", "Duluth")
@@ -31,4 +32,5 @@ for s in sup:
                 or bool(re.search(r'apartments|construction phase|new construction', t, re.I)),
     })
     if s["kind"] == "policy" or s.get("applicant") == "City of Superior" or re.search(r'discussion|budget', t, re.I): s["lead"] = False
-json.dump(duluth + sup, sys.stdout, indent=1)
+extra = [i for f in sys.argv[3:] for i in json.load(open(f))]
+json.dump(duluth + sup + extra, sys.stdout, indent=1)

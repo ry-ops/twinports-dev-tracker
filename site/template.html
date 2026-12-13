@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twin Ports development tracker</title>
-<meta name="claude:search" content="A prototype development tracker for Duluth, Minnesota and Superior, Wisconsin, built from a year of city planning and council agendas. It shows a schematic map of project locations beside a list of commercial leads, plus a searchable, filterable table of every agenda item with links to the source agenda. Similar to a real-estate development news tracker or a planning-permit watch list.">
+<meta name="claude:search" content="A development tracker for Duluth and Hermantown, Minnesota and Superior, Wisconsin, built from a year of city planning and council agendas. It shows a schematic map of project locations beside a list of commercial leads, plus a searchable, filterable table of every agenda item with links to the source agenda. Similar to a real-estate development news tracker or a planning-permit watch list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -49,13 +49,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <body>
 <header><div class="wrap">
 <h1 id="headline">Commercial leads in a year of Twin Ports filings</h1>
-<p>Development items from the last 12 months of public agendas: Duluth's Planning Commission, and Superior's Plan Commission, Common Council and Redevelopment Authority. Commercial projects, new business licenses and small business grants are marked in orange.</p>
+<p>Development items from the last 12 months of public agendas: Duluth's Planning Commission, Hermantown's Planning &amp; Zoning Commission and economic development authority, and Superior's Plan Commission, Common Council and Redevelopment Authority. Commercial projects, new business licenses and small business grants are marked in orange.</p>
 <div class="figs" id="figs"></div>
 </div></header>
 
 <div class="wrap main">
 <div>
-<svg id="map" role="img" aria-label="Schematic map of Duluth and Superior showing agenda item locations"></svg>
+<svg id="map" role="img" aria-label="Map of Duluth, Hermantown and Superior showing agenda item locations"></svg>
 <p class="note">Water outlines from US Census TIGER data. Points are geocoded with the US Census geocoder; items listed only by parcel number aren't mapped.</p>
 </div>
 <div>
@@ -70,7 +70,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="ctl">
 <input id="q" type="search" placeholder="Search address, applicant or title" aria-label="Search">
 <select id="type" aria-label="Filter by type"><option value="">All types</option></select>
-<select id="city" aria-label="Filter by city"><option value="">Both cities</option><option>Duluth</option><option>Superior</option></select>
+<select id="city" aria-label="Filter by city"><option value="">All cities</option><option>Duluth</option><option>Hermantown</option><option>Superior</option></select>
 <select id="kind" aria-label="Filter by kind"><option value="">Projects and policy</option><option value="project">Projects only</option><option value="policy">Policy only</option><option value="lead">Commercial leads only</option></select>
 </div>
 <div class="scroll"><table class="stack"><thead><tr><th>Meeting</th><th>City</th><th>Project</th><th>Location</th><th>Applicant</th><th>Type</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -78,7 +78,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </div></section>
 
 <footer><div class="wrap">
-<p>Prototype. Sources: duluth-mn.legistar.com (Duluth Planning Commission) and superiorwi.gov/AgendaCenter (Superior Plan Commission, Common Council, Redevelopment Authority). Projects that need no public hearing or license, such as a coffee shop on already-zoned land, only appear in building permits, which neither city publishes in bulk.</p>
+<p>Sources: duluth-mn.legistar.com (Duluth Planning Commission), hermantownmn.portal.civicclerk.com (Hermantown Planning &amp; Zoning, HEDA) and superiorwi.gov/AgendaCenter (Superior Plan Commission, Common Council, Redevelopment Authority). Projects that need no public hearing or license, such as a coffee shop on already-zoned land, only appear in building permits, which neither city publishes in bulk.</p>
 <p>Story: <a href="genesis.html">Genesis Attachments is buying the city land beside its Connors Point plant</a>.</p>
 <p>Built <span id="built"></span>. Items filed by private individuals that aren't commercial leads are left out. <a href="https://github.com/ry-ops/twinports-dev-tracker">Source code</a>.</p>
 </div></footer>
@@ -90,35 +90,42 @@ const BUILT = "/*BUILT*/";
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
 const projects = D.filter(d => d.kind === 'project'), leads = D.filter(d => d.lead);
-const meetings = new Set(D.map(d => d.meeting_date)).size;
+const leadCount = new Set(leads.map(d => [d.city, d.meeting_date, d.applicant || d.title, d.location].join('|'))).size;
 document.getElementById('built').textContent = BUILT;
-document.getElementById('headline').textContent = `${leads.length} commercial leads in a year of Twin Ports filings`;
+document.getElementById('headline').textContent = `${leadCount} commercial leads in a year of Twin Ports filings`;
 document.getElementById('figs').innerHTML = [
-  ['hot', leads.length, 'commercial leads'], ['', projects.length, 'project items'],
-  ['', D.filter(d => d.city === 'Duluth').length, 'Duluth items'], ['', D.filter(d => d.city === 'Superior').length, 'Superior items'], ['', meetings, 'meeting dates']
+  ['hot', leadCount, 'commercial leads'], ['', projects.length, 'project items'],
+  ...['Duluth', 'Hermantown', 'Superior'].map(c => ['', D.filter(d => d.city === c).length, c + ' items'])
 ].map(([c, n, l]) => `<div class="${c}"><b>${n}</b>${l}</div>`).join('');
 
 // leads list (newest first)
 const leadsEl = document.getElementById('leads');
-const sortedLeads = [...leads].sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+// one project often needs several approvals at one meeting (permit, plat, wetland plan): show it once
+const groups = new Map();
+for (const d of leads) {
+  const key = [d.city, d.meeting_date, d.applicant || d.title, d.location].join('|');
+  if (groups.has(key)) { const g = groups.get(key); if (!g.types.includes(d.type)) g.types.push(d.type); }
+  else groups.set(key, { ...d, types: [d.type] });
+}
+const sortedLeads = [...groups.values()].sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
 let leadCity = '';
 try { leadCity = localStorage.getItem('tp-leadcity') || ''; } catch (e) {}
 const lc = document.getElementById('leadcity');
 function showLeads() {
-  lc.innerHTML = ['', 'Duluth', 'Superior'].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === leadCity}">${c || 'Both'} (${sortedLeads.filter(d => !c || d.city === c).length})</button>`).join('');
-  leadsEl.innerHTML = sortedLeads.map((d, i) => leadCity && d.city !== leadCity ? '' : `<div class="lead" tabindex="0" data-i="${i}"><b>${esc(d.applicant || d.action)}</b><span>${esc(d.city)} · ${esc(d.action)}${d.location ? ' · ' + esc(d.location) : ''} · ${fmt(d.meeting_date)}</span></div>`).join('');
+  lc.innerHTML = ['', 'Duluth', 'Hermantown', 'Superior'].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === leadCity}">${c || 'All'} (${sortedLeads.filter(d => !c || d.city === c).length})</button>`).join('');
+  leadsEl.innerHTML = sortedLeads.map((d, i) => leadCity && d.city !== leadCity ? '' : `<div class="lead" tabindex="0" data-i="${i}"><b>${esc(d.applicant || d.action)}</b><span>${esc(d.city)} · ${esc(d.action)}${d.location ? ' · ' + esc(d.location) : ''} · ${fmt(d.meeting_date)}${d.types.length > 1 ? ' · ' + esc(d.types.join(', ')) : ''}</span></div>`).join('');
 }
 lc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; leadCity = b.dataset.c; try { localStorage.setItem('tp-leadcity', leadCity); } catch (e) {} sel = -1; showLeads(); draw(); });
 
 // schematic map
 const svg = document.getElementById('map');
 const WATER = /*WATER*/[];
-const LABELS = [['Duluth',-92.16,46.80],['Superior, WI',-92.06,46.675],['Lake Superior',-91.98,46.80],['St. Louis Bay',-92.17,46.738]];
+const LABELS = [['Duluth',-92.12,46.80],['Hermantown',-92.27,46.822],['Superior, WI',-92.06,46.675],['Lake Superior',-91.98,46.80],['St. Louis Bay',-92.17,46.738]];
 let sel = -1;
 showLeads();
 function draw() {
   const w = svg.clientWidth, h = svg.clientHeight; if (!w) return;
-  const lon0 = -92.29, lon1 = -91.96, lat0 = 46.645, lat1 = 46.86, k = Math.cos(46.75 * Math.PI / 180);
+  const lon0 = -92.33, lon1 = -91.96, lat0 = 46.645, lat1 = 46.87, k = Math.cos(46.75 * Math.PI / 180);
   const s = Math.min(w / ((lon1 - lon0) * k), h / (lat1 - lat0));
   const ox = (w - (lon1 - lon0) * k * s) / 2, oy = (h - (lat1 - lat0) * s) / 2;
   const P = (lon, lat) => [ox + (lon - lon0) * k * s, oy + (lat1 - lat) * s];

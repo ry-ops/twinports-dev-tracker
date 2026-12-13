@@ -1,6 +1,6 @@
 # Twin Ports development tracker
 
-A map and list of development activity in Duluth, MN and Superior, WI, built from the cities' public meeting agendas.
+A map and list of development activity in Duluth and Hermantown, MN and Superior, WI, built from the cities' public meeting agendas.
 
 **Site:** https://ry-ops.github.io/twinports-dev-tracker/
 
@@ -9,6 +9,7 @@ A map and list of development activity in Duluth, MN and Superior, WI, built fro
 | City | Source | Boards |
 |---|---|---|
 | Duluth | [duluth-mn.legistar.com](https://duluth-mn.legistar.com/Calendar.aspx) | Planning Commission |
+| Hermantown | [hermantownmn.portal.civicclerk.com](https://hermantownmn.portal.civicclerk.com/) (CivicClerk API) | Planning & Zoning Commission, Economic Development Authority (HEDA) |
 | Superior | [superiorwi.gov/AgendaCenter](https://www.superiorwi.gov/AgendaCenter) | Plan Commission, Common Council, Redevelopment Authority |
 
 From each agenda it pulls the items about land use and new business: site plans, rezonings, variances, subdivisions, land sales, development agreements, TIF districts, small business grants and new business licenses. Items get an address, an applicant and a type, and are geocoded with the US Census geocoder. Every item links to the agenda it came from.
@@ -17,7 +18,7 @@ Commercial items are flagged as **leads** by keyword. The flagging is rough: che
 
 ## What it misses
 
-Projects that need no public hearing or license, such as a shop on land already zoned for it, only show up in building permits. Neither city publishes permits in bulk.
+Projects that need no public hearing or license, such as a shop on land already zoned for it, only show up in building permits. None of the cities publishes permits in bulk.
 
 ## Privacy
 
@@ -31,12 +32,13 @@ Needs Python 3 (standard library only) and `pdftotext` (poppler-utils).
 ./run.sh          # writes public/index.html
 ```
 
-A GitHub Action runs this daily, commits `data/items.json` when it changes, and deploys `public/` to GitHub Pages. It fails if either city comes back with no items, which usually means a city changed its website.
+A GitHub Action runs this daily, commits `data/items.json` when it changes, and deploys `public/` to GitHub Pages. It fails if any city comes back with no items, which usually means a city changed its website.
 
 ## Layout
 
 - `scripts/legistar_meetings.py`, `download_agendas.py`, `parse_agendas.py`: Duluth
 - `scripts/superior_agendas.py`: Superior
+- `scripts/hermantown_agendas.py`: Hermantown
 - `scripts/combine.py`, `geocode.py`, `attach_sources.py`, `redact.py`: merge, place, clean
 - `scripts/build_site.py`, `site/template.html`: the page
 - `scripts/water.py`, `site_map_data.py`: water outlines and parcel layers from US Census TIGER and Wisconsin parcel data (used for the map and `site/genesis.html`)

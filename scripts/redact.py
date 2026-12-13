@@ -1,12 +1,13 @@
 """Privacy pass before publishing: drop items filed by private individuals that aren't commercial
-leads, and strip agents' names. usage: redact.py in.json > out.json"""
+leads (a commercial lead keeps its applicant: it's business activity), and strip agents' names. usage: redact.py in.json > out.json"""
 import json, re, sys
 
-BUSINESS = re.compile(r"\b(LLC|L\.L\.C|Inc|Corp|Corporation|Company|Co\.|PA|Partners|Group|Associates|Architects|Engineers|"
+BUSINESS = re.compile(r"\bCo\.|\b(LLC|L\.L\.C|Inc|Corp|Corporation|Company|Co\.|PA|Partners|Group|Associates|Architects|Engineers|"
                       r"Construction|Builders|Properties|Holdings|Services|City|County|State|ISD|District|Church|Fellowship|"
                       r"Power|Society|Firm|Authority|Department|Trust|Bank|Hospital|University|College|School|Coffee|Pizza|"
                       r"Smokehaus|Design|Drafting|Bar|Grill|Pub|Tavern|Liquor|Market|Marketplace|Studio|Spa|Salon|Arena|"
-                      r"Western|Brewing|Hotel|Clinic|Center|Development|Utilities|Railroad|Railway|Dirt|CHUM|Hanft)\b", re.I)
+                      r"Western|Brewing|Hotel|Clinic|Center|Development|Utilities|Railroad|Railway|Dirt|CHUM|Hanft|Equipment|Supply|"
+                      r"Homes|Enterprises|Investments|Industries|Allete|LLP)\b", re.I)
 PERSON = re.compile(r"^[A-Z][A-Za-z'’.-]+(?: [A-Z]\.?)?(?: [A-Z][A-Za-z'’.-]+)+(?: and [A-Z][A-Za-z'’.-]+(?: [A-Z][A-Za-z'’.-]+)*)?$")
 
 def is_person(name):
@@ -24,8 +25,6 @@ for it in items:
     private = is_person(it.get("applicant")) or person_in_title(it.get("title", ""))
     if private and not it.get("lead"):
         continue
-    if private:
-        it["applicant"] = None
     out.append(it)
 json.dump(out, sys.stdout, indent=1)
 print(f"redact: kept {len(out)} of {len(items)}", file=sys.stderr)

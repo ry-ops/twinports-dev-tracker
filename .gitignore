@@ -1,5 +1,7 @@
 data/raw/
 data/raw-superior/
+data/raw-hermantown/
+data/hermantown.json
 data/meetings.json
 data/duluth.json
 data/superior.json

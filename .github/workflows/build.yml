@@ -27,6 +27,7 @@ jobs:
           path: |
             data/raw
             data/raw-superior
+            data/raw-hermantown
             data/geocache.json
           key: agendas-${{ github.run_id }}
           restore-keys: agendas-
@@ -39,7 +40,7 @@ jobs:
           python3 -I - <<'PY'
           import json, sys
           items = json.load(open("data/items.json"))
-          for city in ("Duluth", "Superior"):
+          for city in ("Duluth", "Superior", "Hermantown"):
               n = sum(1 for i in items if i.get("city") == city)
               print(city, n)
               if n == 0:
