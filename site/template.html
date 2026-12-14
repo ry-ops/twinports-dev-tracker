@@ -31,7 +31,6 @@ header::after{content:"";position:absolute;inset:auto 0 0 0;height:26px;backgrou
 .top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .brand{font-size:17px;font-stretch:110%}
 .top .meta{margin-inline-start:auto;font-size:14px;opacity:.85;text-align:end}
-#bridge{width:86px;height:46px;flex:none}
 header p.lede{max-width:64ch;margin:12px 0 0;opacity:.92}
 .figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:22px;position:relative;z-index:1}
 .figs div{font-size:14px;opacity:.95}.figs b{display:block;font:800 36px/1.05 Archivo,sans-serif;font-stretch:115%}
@@ -109,11 +108,6 @@ footer p{margin:0 0 8px;opacity:.9}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
-/* bridge */
-#span{animation:lift 9s ease-in-out infinite}
-#boat{animation:sail 9s linear infinite}
-@keyframes lift{0%,12%{transform:translateY(0)}30%,62%{transform:translateY(-17px)}80%,100%{transform:translateY(0)}}
-@keyframes sail{0%,22%{transform:translateX(-40px)}72%,100%{transform:translateX(130px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top .meta{display:none}.figs b{font-size:28px}}
 </style>
@@ -121,19 +115,11 @@ footer p{margin:0 0 8px;opacity:.9}
 <body>
 <header><div class="wrap">
 <div class="top">
-<svg id="bridge" viewBox="0 0 90 48" aria-hidden="true">
-<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">
-<path d="M14 46V6h10v40M66 46V6h10v40M14 6l10 8M24 6l-10 8M66 6l10 8M76 6l-10 8M14 14h10M66 14h10M14 24h10M66 24h10"/>
-</g>
-<g id="span"><rect x="24" y="33" width="42" height="6" fill="#fff"/><path d="M24 33l7-5h28l7 5" fill="none" stroke="#fff" stroke-width="1.6"/></g>
-<g id="boat"><path d="M2 44h22l-3 3H5z" fill="var(--hull)"/><rect x="5" y="40" width="5" height="4" fill="#fff"/></g>
-<path d="M0 47.2h90" stroke="#9fd3e6" stroke-width="1.6"/>
-</svg>
 <span class="brand">Twin Ports development tracker</span>
 <span class="meta">Duluth · Hermantown · Superior<br><span id="built"></span></span>
 </div>
-<h1 id="headline">Commercial projects in Twin Ports filings</h1>
-<p class="lede">Every development item from the last year of public agendas in Duluth, Hermantown and Superior, checked daily. Commercial projects are marked in red.</p>
+<h1 id="headline">See what’s coming to Duluth, Hermantown and Superior</h1>
+<p class="lede">New businesses, buildings, rezonings and city land deals, found in public meeting agendas before construction starts. Checked every morning, including meetings that haven’t happened yet. Every project links to its source agenda.</p>
 <div class="figs" id="figs"></div>
 </div></header>
 
@@ -221,7 +207,6 @@ const save = () => { try { localStorage.setItem('tp-filters', JSON.stringify({ c
 // header
 document.getElementById('built').textContent = BUILT ? 'Updated ' + fmt(BUILT) : '';
 const leadsN = R.filter(r => r.lead).length, upN = R.filter(isUp).length;
-document.getElementById('headline').textContent = `${leadsN} commercial projects in a year of Twin Ports filings`;
 document.getElementById('figs').innerHTML = [['hot', leadsN, 'commercial projects'], ['', R.length, 'agenda items'], ['', upN, 'on upcoming agendas'],
   ...CITIES.map(c => ['', R.filter(r => r.city === c).length, c])].map(([c, n, l]) => `<div class="${c}"><b>${n}</b>${esc(l)}</div>`).join('');
 
