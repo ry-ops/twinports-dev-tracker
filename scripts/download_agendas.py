@@ -10,7 +10,11 @@ for m in meetings:
         continue
     pdf = out / f"{d.isoformat()}-agenda.pdf"
     if not pdf.exists() or d >= today:
-        req = urllib.request.Request(m["agenda_pdf"], headers={"User-Agent": UA})
-        pdf.write_bytes(urllib.request.urlopen(req, timeout=60).read()); time.sleep(1)
+        try:
+            req = urllib.request.Request(m["agenda_pdf"], headers={"User-Agent": UA})
+            pdf.write_bytes(urllib.request.urlopen(req, timeout=60).read()); time.sleep(1)
+        except OSError as err:
+            print(f"skip {d}: {err}", file=sys.stderr)
+            if not pdf.exists(): continue
     subprocess.run(["pdftotext", "-layout", str(pdf), str(pdf.with_suffix(".txt"))], check=True)
     print(d, pdf.stat().st_size)
