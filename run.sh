@@ -8,7 +8,8 @@ Y=$(date +%Y)
 if [ -z "$SKIP_LEGISTAR" ] && python3 -I scripts/legistar_meetings.py "$Y" "$((Y - 1))" "Next Month" > data/meetings.new.json; then
   mv data/meetings.new.json data/meetings.json
 else
-  echo "Legistar not fetched: using the previous meeting list" >&2; rm -f data/meetings.new.json; test -s data/meetings.json
+  echo "Legistar not fetched: using the previous meeting list" >&2; rm -f data/meetings.new.json
+  if [ ! -s data/meetings.json ]; then python3 -I scripts/meetings_from_items.py data/items.json > data/meetings.json; fi
 fi
 python3 -I scripts/download_agendas.py data/meetings.json data/raw 365
 python3 -I scripts/parse_agendas.py data/raw > data/duluth.json
