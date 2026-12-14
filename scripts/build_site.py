@@ -50,8 +50,11 @@ PAGE_CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#081a20);--ink:
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
 a{color:inherit}.wrap{max-width:860px;margin:0 auto;padding:0 18px}
-header{background:var(--lake);color:#fff;padding:14px 0}header a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:750 16px Archivo,sans-serif;font-stretch:115%}
-header img{width:34px;height:34px;border-radius:8px}
+header{background:var(--lake);color:#fff;padding:10px 0}header .wrap{display:flex;align-items:center;gap:10px}
+header a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:750 16px/1.15 Archivo,sans-serif;font-stretch:115%;margin-inline-end:auto;min-height:44px}
+header img{width:34px;height:34px;border-radius:8px;flex:none}
+header select{flex:none;min-height:44px;padding:6px 10px;font:15px Inter,sans-serif;border-radius:12px;border:1px solid rgb(255 255 255/.35);background:rgb(255 255 255/.1);color:#fff}
+header option{color:var(--ink);background:var(--bg)}
 main{padding:28px 0 40px}.crumb{font-size:14px;color:var(--mut)}
 h1{font:800 clamp(28px,5vw,44px)/1.08 Archivo,sans-serif;font-stretch:115%;margin:10px 0 14px}
 .lede{font-size:19px;max-width:66ch}
@@ -61,7 +64,21 @@ dt{color:var(--mut)}dd{margin:0}
 blockquote{margin:18px 0;padding:12px 16px;border-inline-start:4px solid var(--line);color:var(--mut)}
 .btn{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:99px;background:var(--lake);color:#fff;text-decoration:none;font-weight:600}
 h2{font:750 22px Archivo,sans-serif;font-stretch:110%;margin:30px 0 8px}ul{padding-inline-start:20px}
-footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px;color:var(--mut)}"""
+footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px;color:var(--mut)}
+.maker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:12px}.maker a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.maker .by{margin-inline-end:auto;font-weight:600;text-decoration:none;color:var(--ink)}.maker svg{height:26px;width:auto}"""
+
+RYOPS = ('<svg viewBox="0 0 163.493 180.469" aria-hidden="true"><path fill="currentColor" d="M163.493,180.469 L115.321,123.885 C137.657,113.618 153.212,91.047 '
+         '153.212,64.898 C153.212,29.114 124.1,0 88.315,0 L69.534,0 L43.993,0 L19.801,0 C19.757,0.156 19.707,0.308 19.664,0.463 L0,70.088 L22.217,70.088 '
+         'L15.127,180.469 L71.548,66.602 L50.893,66.602 L61.189,29.787 L88.315,29.787 C107.675,29.787 123.427,45.538 123.427,64.898 C123.427,84.257 107.675,100.007 '
+         '88.315,100.007 L61.993,100.007 L48.993,129.794 L76.352,129.794 L119.493,180.469Z"/></svg>')
+MAKER = (f'<div class="maker"><a class="by" href="https://ry-ops.dev">{RYOPS}Built by ry-ops</a>'
+         '<a href="https://ry-ops.dev">ry-ops.dev</a><a href="https://github.com/ry-ops">github.com/ry-ops</a></div>')
+# applied before first paint, shared with the index page through localStorage
+THEME_HEAD = "<script>try{const t=localStorage.getItem('tp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>"
+THEME_PICK = ("""<select id="theme" aria-label="Color theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<script>{const s=document.getElementById('theme'),d=document.documentElement;s.value=d.dataset.theme||'auto';s.addEventListener('input',()=>{const t=s.value;"""
+              """if(t==='auto')delete d.dataset.theme;else d.dataset.theme=t;try{t==='auto'?localStorage.removeItem('tp-theme'):localStorage.setItem('tp-theme',t)}catch(e){}})}</script>""")
 
 def meta(title, desc, url):
     return f"""<meta name="description" content="{e(desc)}">
@@ -85,6 +102,7 @@ def head(title, desc, url, extra=""):
 {meta(title, desc, url)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+{THEME_HEAD}
 {extra}"""
 
 by_loc = {}
@@ -110,7 +128,7 @@ for g in projects:
     same = [o for o in by_loc.get((g["city"], (g.get("location") or "").lower()), []) if o["id"] != g["id"]]
     page = head(title, desc, url, f'<script type="application/ld+json">{json.dumps(ld)}</script>\n<style>{PAGE_CSS}</style>') + f"""</head>
 <body>
-<header><div class="wrap"><a href="../"><img src="../assets/favicon.svg" alt="">{NAME}</a></div></header>
+<header><div class="wrap"><a href="../"><img src="../assets/favicon.svg" alt="">{NAME}</a>{THEME_PICK}</div></header>
 <main class="wrap">
 <div class="crumb"><a href="../">All projects</a> › <a href="../#{g['city'].lower()}">{e(g['city'])}</a></div>
 <h1>{e(headline(g))}</h1>
@@ -128,7 +146,7 @@ for g in projects:
 {f'<a class="btn" href="{e(g["source"])}">Open the source {"permit record" if permit else "agenda"}</a>' if g.get('source') else ''}
 {('<h2>Other items at this address</h2><ul>' + ''.join(f'<li>{fmt(o["meeting_date"])}: {e(o["action"])}</li>' for o in same) + '</ul>') if same else ''}
 </main>
-<footer><div class="wrap">Pulled automatically from public meeting agendas and permit records and checked daily. Check the source before relying on it. <a href="../">{NAME}</a></div></footer>
+<footer><div class="wrap">Pulled automatically from public meeting agendas and permit records and checked daily. Check the source before relying on it. <a href="../">{NAME}</a>{MAKER}</div></footer>
 </body>
 </html>
 """

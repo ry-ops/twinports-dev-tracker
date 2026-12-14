@@ -6,6 +6,7 @@
 <title>Twin Ports development tracker</title>
 <meta name="claude:search" content="A local development tracker for Duluth and Hermantown, Minnesota and Superior, Wisconsin, built from a year of city planning and council agendas. Search and filter projects by city, type and month, see them on a zoomable harbor map, and open the source agenda for each. Like a real-estate development news tracker or a planning-permit watch list.">
 <!--HEAD-->
+<script>try{const t=localStorage.getItem('tp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,19 +23,48 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2,.brand{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:750;line-height:1.05;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(30px,5vw,52px);max-width:22ch}h2{font-size:clamp(22px,3vw,30px)}
 a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 :focus-visible{outline:3px solid var(--hull);outline-offset:2px}
 
-/* masthead */
-header{background:var(--lake);color:var(--onlake);padding:18px 0 26px;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:repeating-linear-gradient(90deg,transparent 0 38px,rgb(255 255 255/.06) 38px 40px)}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.brand{font-size:17px;font-stretch:110%}
-.top .meta{margin-inline-start:auto;font-size:14px;opacity:.85;text-align:end}
-header p.lede{max-width:64ch;margin:12px 0 0;opacity:.92}
-.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:22px;position:relative;z-index:1}
-.figs div{font-size:14px;opacity:.95}.figs b{display:block;font:800 36px/1.05 Archivo,sans-serif;font-stretch:115%}
+/* masthead (mobile first) */
+.hero{background:var(--lake);color:var(--onlake);position:relative;overflow:hidden;isolation:isolate;padding-bottom:28px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--lake) 40%,transparent),color-mix(in srgb,var(--lake) 85%,transparent) 75%)}
+.heromap{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:.42}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;text-decoration:none;font-size:16px;font-stretch:110%;line-height:1.15}
+.brand img{width:36px;height:36px;border-radius:9px;flex:none}
+.brand span{max-width:12ch}
+.hero select,.menu-btn{min-height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.35);background:rgb(255 255 255/.1);color:#fff}
+.theme select{padding:6px 10px;font-size:15px}
+.theme option{color:var(--ink);background:var(--card)}
+.menu-btn{width:44px;padding:0;justify-content:center}
+.menu-btn svg{width:22px;height:22px}
+.menu-btn[aria-expanded=true] .bars{display:none}.menu-btn[aria-expanded=false] .x{display:none}
+.nav{display:none;flex-basis:100%;order:9;flex-direction:column;padding:6px 0 4px;border-top:1px solid rgb(255 255 255/.2);margin-top:4px}
+.nav.open{display:flex}
+.nav a{display:flex;align-items:center;min-height:48px;padding:0 4px;text-decoration:none;font-weight:600;border-bottom:1px solid rgb(255 255 255/.1)}
+.nav a:hover{text-decoration:underline}
+.eyebrow{font-size:14px;opacity:.85;margin:14px 0 10px}
+.hero p.lede{max-width:64ch;margin:12px 0 0;opacity:.95}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin-top:22px}
+.figs div{font-size:13px;opacity:.95;line-height:1.3}.figs b{display:block;font:800 26px/1.05 Archivo,sans-serif;font-stretch:115%}
 .figs .hot b{color:#ffb4a6}
+@media(min-width:760px){
+  .brand span{max-width:none}
+  .menu-btn{display:none}
+  .nav,.nav.open{display:flex;flex-direction:row;flex-basis:auto;order:0;gap:4px;padding:0;margin:0;border:0}
+  .nav a{min-height:44px;padding:0 12px;border:0;border-radius:99px}
+  .nav a:hover{background:rgb(255 255 255/.12);text-decoration:none}
+  .figs{display:flex;flex-wrap:wrap;gap:12px 40px}.figs div{font-size:14px}.figs b{font-size:36px}
+}
+@media(min-width:1000px){
+  .hero{padding-bottom:40px}
+  .heromap{top:68px;left:auto;width:62%;height:calc(100% - 68px);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+  .hero::before{background:linear-gradient(90deg,var(--lake) 30%,color-mix(in srgb,var(--lake) 30%,transparent) 80%)}
+  .hero h1,.hero .lede{max-width:min(60ch,58%)}
+}
+@media(min-width:900px){[id]{scroll-margin-top:84px}}
 
 /* toolbar */
 .bar{background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;z-index:5}
@@ -102,6 +132,11 @@ footer{background:var(--lake);color:var(--onlake);padding:28px 0 34px;font-size:
 footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
 footer h4{font:700 15px Archivo,sans-serif;margin:0 0 6px}
 footer p{margin:0 0 8px;opacity:.9}
+.maker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:24px;padding-top:16px;position:relative}
+.maker::before{content:"";position:absolute;top:0;left:18px;right:18px;border-top:1px solid rgb(255 255 255/.2)}
+.maker .by{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;margin-inline-end:auto;min-height:44px}
+.maker .by svg{width:auto;height:30px}
+.maker a{display:inline-flex;align-items:center;min-height:44px}
 
 /* map animation */
 .pt{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
@@ -109,15 +144,21 @@ footer p{margin:0 0 8px;opacity:.9}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){.top .meta{display:none}.figs b{font-size:28px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<div class="top">
-<span class="brand">Twin Ports development tracker</span>
-<span class="meta">Duluth · Hermantown · Superior<br><span id="built"></span></span>
+<header class="hero">
+<svg class="heromap" id="heromap" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="./"><img src="assets/favicon.svg" alt=""><span>Twin Ports development tracker</span></a>
+<nav class="nav" id="nav" aria-label="Sections">
+<a href="#projects">Projects</a><a href="#mapsec">Map</a><a href="#activity">Activity</a><a href="#questions">Questions</a><a href="#sources">Sources</a>
+</nav>
+<label class="theme"><span class="sr">Color theme</span><select id="theme" aria-label="Color theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
+<p class="eyebrow">Duluth · Hermantown · Superior · <span id="built"></span></p>
 <h1 id="headline">See what’s coming to Duluth, Hermantown and Superior</h1>
 <p class="lede">New businesses, buildings, rezonings and city land deals, found in public meeting agendas before construction starts. Checked every morning, including meetings that haven’t happened yet. Every project links to its source agenda.</p>
 <div class="figs" id="figs"></div>
@@ -132,19 +173,19 @@ footer p{margin:0 0 8px;opacity:.9}
 </div></div>
 
 <div class="wrap main">
-<div class="mapbox">
+<div class="mapbox" id="mapsec">
 <svg id="map" role="img" aria-label="Map of Duluth, Hermantown and Superior with project locations"></svg>
 <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zreset" aria-label="Show whole area">⤢</button></div>
 <p class="note">Drag to pan, scroll or use + and − to zoom. Items listed only by parcel number or a road intersection aren't on the map.</p>
 </div>
-<div>
+<div id="projects">
 <div class="results-head"><h2 id="rtitle">Commercial projects</h2><span id="count"></span></div>
 <div id="list"><!--STATIC--></div>
 <button type="button" class="more" id="more" hidden>Show more</button>
 </div>
 </div>
 
-<section class="band"><div class="wrap">
+<section class="band" id="activity"><div class="wrap">
 <h2>Activity by month</h2>
 <p>Items on each month's agendas, by city. Tap a month to filter to it.</p>
 <div id="months"></div>
@@ -152,13 +193,13 @@ footer p{margin:0 0 8px;opacity:.9}
 <div class="legend" id="legend"></div>
 </div></section>
 
-<section class="faq"><div class="wrap">
+<section class="faq" id="questions"><div class="wrap">
 <h2>Questions</h2>
 <!--FAQ-->
 </div></section>
 
 <footer><div class="wrap cols">
-<div><h4>Sources</h4>
+<div id="sources"><h4>Sources</h4>
 <p><a href="https://duluth-mn.legistar.com/Calendar.aspx">Duluth Planning Commission</a> (Legistar)</p>
 <p><a href="https://hermantownmn.portal.civicclerk.com/">Hermantown Planning &amp; Zoning and HEDA</a> (CivicClerk)</p>
 <p><a href="https://www.superiorwi.gov/AgendaCenter">Superior Plan Commission, Common Council, Redevelopment Authority</a></p>
@@ -171,6 +212,11 @@ footer p{margin:0 0 8px;opacity:.9}
 <p>Items filed by private individuals that aren't commercial are left out.</p>
 <p>Open data: <a href="data/items.json">JSON</a> · <a href="data/items.csv">CSV</a></p>
 <p><a href="https://github.com/ry-ops/twinports-dev-tracker">Source code on GitHub</a></p></div>
+</div>
+<div class="wrap maker">
+<a class="by" href="https://ry-ops.dev"><svg viewBox="0 0 163.493 180.469" aria-hidden="true"><path fill="currentColor" d="M163.493,180.469 L115.321,123.885 C137.657,113.618 153.212,91.047 153.212,64.898 C153.212,29.114 124.1,0 88.315,0 L69.534,0 L43.993,0 L19.801,0 C19.757,0.156 19.707,0.308 19.664,0.463 L0,70.088 L22.217,70.088 L15.127,180.469 L71.548,66.602 L50.893,66.602 L61.189,29.787 L88.315,29.787 C107.675,29.787 123.427,45.538 123.427,64.898 C123.427,84.257 107.675,100.007 88.315,100.007 L61.993,100.007 L48.993,129.794 L76.352,129.794 L119.493,180.469Z"/></svg><span>Built by ry-ops</span></a>
+<a href="https://ry-ops.dev">ry-ops.dev</a>
+<a href="https://github.com/ry-ops">github.com/ry-ops</a>
 </div></footer>
 
 <script>
@@ -200,13 +246,30 @@ for (const r of R) r.hay = [r.applicant, r.title, r.action, r.location, r.types.
 // state, remembered in this browser
 const S = { q: '', city: '', leads: true, type: '', month: '', sel: null, shown: 40 };
 try { Object.assign(S, JSON.parse(localStorage.getItem('tp-filters') || '{}'), { q: '', sel: null, shown: 40, month: '' }); } catch (e) {}
-const fromHash = () => { const h = location.hash.slice(1); const c = CITIES.find(c => c.toLowerCase() === h); if (c) S.city = c; else if (h === 'all') S.city = ''; };
+// #duluth, #superior, #hermantown or #all pick a city; other hashes are section links
+const fromHash = () => { const h = location.hash.slice(1); const c = CITIES.find(c => c.toLowerCase() === h); if (c) S.city = c; else if (h === 'all') S.city = ''; else return false; return true; };
 fromHash();
-addEventListener('hashchange', () => { fromHash(); update(true); });
+addEventListener('hashchange', () => { if (fromHash()) update(true); });
 const save = () => { try { localStorage.setItem('tp-filters', JSON.stringify({ city: S.city, leads: S.leads, type: S.type })); } catch (e) {} };
 
 // header
 document.getElementById('built').textContent = BUILT ? 'Updated ' + fmt(BUILT) : '';
+
+// theme: auto follows the system; light or dark is remembered
+const themeSel = document.getElementById('theme');
+themeSel.value = document.documentElement.dataset.theme || 'auto';
+themeSel.addEventListener('input', () => {
+  const t = themeSel.value;
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  try { t === 'auto' ? localStorage.removeItem('tp-theme') : localStorage.setItem('tp-theme', t); } catch (e) {}
+});
+
+// menu (phones): the nav folds into a button
+const menuBtn = document.getElementById('menuBtn'), nav = document.getElementById('nav');
+const setMenu = open => { menuBtn.setAttribute('aria-expanded', open); nav.classList.toggle('open', open); };
+menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); } });
 const leadsN = R.filter(r => r.lead).length, upN = R.filter(isUp).length;
 document.getElementById('figs').innerHTML = [['hot', leadsN, 'commercial projects'], ['', R.length, 'agenda items'], ['', upN, 'on upcoming agendas'],
   ...CITIES.map(c => ['', R.filter(r => r.city === c).length, c])].map(([c, n, l]) => `<div class="${c}"><b>${n}</b>${esc(l)}</div>`).join('');
@@ -312,6 +375,26 @@ svg.addEventListener('pointerup', e => {
   drag = null;
 });
 const ro = new ResizeObserver(base); ro.observe(svg);
+
+// hero map: the same harbor and projects, drawn once behind the headline (the hero is dark in both themes)
+(() => {
+  const hm = $('heromap'), S0 = 1000, hw = (B[2] - B[0]) * K * S0, hh = (B[3] - B[1]) * S0;
+  const P = (lon, lat) => [((lon - B[0]) * K * S0).toFixed(1), ((B[3] - lat) * S0).toFixed(1)];
+  const HC = { Duluth: '#8fb2ff', Hermantown: '#5fe0a8', Superior: '#ffb460' };
+  const water = WATER.map(r => 'M' + r.map(p => P(p[0], p[1]).join(',')).join('L') + 'Z').join('');
+  const pts = R.filter(r => r.lat).sort((a, b) => a.lead - b.lead).map(r => {
+    const [x, y] = P(r.lon, r.lat);
+    const ring = r.lead && (isUp(r) || isNew(r)) ? `<circle class="pulse" cx="${x}" cy="${y}" r="2.4" fill="none" stroke="#ffb4a6" stroke-width=".8"/>` : '';
+    return ring + (r.lead ? `<circle cx="${x}" cy="${y}" r="2.4" fill="${HC[r.city]}" stroke="#fff" stroke-width=".7"/>` : `<circle cx="${x}" cy="${y}" r="1.4" fill="${HC[r.city]}" opacity=".8"/>`);
+  }).join('');
+  const labels = [['Duluth', -92.13, 46.80], ['Hermantown', -92.265, 46.818], ['Superior', -92.075, 46.69], ['Lake Superior', -92.02, 46.835]]
+    .map(([t, lo, la]) => { const [x, y] = P(lo, la); return `<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`; }).join('');
+  hm.setAttribute('viewBox', `0 0 ${hw.toFixed(0)} ${hh.toFixed(0)}`);
+  const wide = matchMedia('(min-width:1000px)'), fit = () => hm.setAttribute('preserveAspectRatio', wide.matches ? 'xMaxYMid meet' : 'xMidYMid slice');
+  fit(); wide.addEventListener('change', fit);
+  hm.innerHTML = `<path d="${water}" fill="rgb(159 211 230/.22)" stroke="rgb(255 255 255/.45)" stroke-width=".4" fill-rule="evenodd"/>` +
+    `<g font-family="Archivo,sans-serif" font-weight="700" font-size="7" fill="rgb(255 255 255/.75)" letter-spacing=".4">${labels}</g>${pts}`;
+})();
 
 // activity by month (last 12 months plus upcoming)
 const monthKeys = (() => { const ks = new Set(D.map(d => d.meeting_date.slice(0, 7))); return [...ks].sort().slice(-14); })();
