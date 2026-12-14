@@ -44,3 +44,11 @@ A GitHub Action runs this daily, commits `data/items.json` when it changes, and 
 - `scripts/water.py`, `site_map_data.py`: water outlines and parcel layers from US Census TIGER and Wisconsin parcel data (used for the map and `site/genesis.html`)
 
 Data sources are public records. Not affiliated with any city.
+
+## Site features
+
+- Daily scan (11:17 UTC), including agendas already posted for meetings in the next 45 days.
+- Search, city/type/commercial filters, a zoomable map, activity by month; links like `#duluth` open one city.
+- A static page per commercial project (`/p/<id>.html`) with structured data, plus `sitemap.xml`, `robots.txt`,
+  `llms.txt`, and open data at `/data/items.json` and `/data/items.csv`, so search and answer engines can cite it.
+- If Duluth's Legistar is unreachable, the build reuses the previous meeting list (`SKIP_LEGISTAR=1` forces this locally).

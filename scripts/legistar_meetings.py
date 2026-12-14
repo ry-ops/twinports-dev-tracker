@@ -1,5 +1,5 @@
 """List Duluth Planning Commission meetings from the Legistar calendar (web UI; the API is blocked)."""
-import html, http.cookiejar, json, re, sys, urllib.parse, urllib.request
+import html, http.cookiejar, json, re, sys, time, urllib.parse, urllib.request
 
 BASE = "https://duluth-mn.legistar.com/"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
@@ -7,9 +7,14 @@ jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 
 def fetch(url, data=None):
-    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA})
-    with opener.open(req, timeout=60) as r:
-        return r.read().decode("utf-8", "replace")
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": UA})
+            with opener.open(req, timeout=60) as r:
+                return r.read().decode("utf-8", "replace")
+        except OSError:
+            if attempt == 2: raise
+            time.sleep(20 * (attempt + 1))
 
 def hidden_fields(page):
     return {n: html.unescape(v) for n, v in re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', page)}
@@ -52,5 +57,5 @@ if __name__ == "__main__":
     for p in periods:
         rows = parse(search(p))
         print(f"{p}: {len(rows)} rows", file=sys.stderr)
-        meetings += rows
+        meetings += [r for r in rows if r not in meetings]
     json.dump(meetings, sys.stdout, indent=1)

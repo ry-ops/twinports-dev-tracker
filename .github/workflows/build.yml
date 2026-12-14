@@ -29,6 +29,7 @@ jobs:
             data/raw-superior
             data/raw-hermantown
             data/geocache.json
+            data/meetings.json
           key: agendas-${{ github.run_id }}
           restore-keys: agendas-
       - name: Install pdftotext

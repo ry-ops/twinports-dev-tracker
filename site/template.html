@@ -4,158 +4,346 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twin Ports development tracker</title>
-<meta name="claude:search" content="A development tracker for Duluth and Hermantown, Minnesota and Superior, Wisconsin, built from a year of city planning and council agendas. It shows a schematic map of project locations beside a list of commercial leads, plus a searchable, filterable table of every agenda item with links to the source agenda. Similar to a real-estate development news tracker or a planning-permit watch list.">
+<meta name="claude:search" content="A local development tracker for Duluth and Hermantown, Minnesota and Superior, Wisconsin, built from a year of city planning and council agendas. Search and filter projects by city, type and month, see them on a zoomable harbor map, and open the source agenda for each. Like a real-estate development news tracker or a planning-permit watch list.">
+<!--HEAD-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--mut:light-dark(#4c5d72,#9fb0c4);--sky:light-dark(#1f6fa8,#123a5c);--onsky:#ffffff;--acc:#ff7a1a;--line:light-dark(#dbe3ec,#22364d);--land:light-dark(#eef2f6,#14263b);--water:light-dark(#4fb3e8,#1d5d8a);--card:light-dark(#f5f8fb,#102238)}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081a20);--ink:light-dark(#0d2a33,#e3eef1);--mut:light-dark(#4b6770,#94adb5);
+--lake:light-dark(#0b4f5c,#0a3a44);--lake2:light-dark(#0e6474,#0d4a56);--onlake:#ffffff;
+--hull:#e03c28;--ice:light-dark(#eef5f6,#0e252c);--line:light-dark(#d3e1e4,#1f3d46);
+--land:light-dark(#f2f6f5,#0f2228);--water:light-dark(#9fd3e6,#16505e);--card:light-dark(#ffffff,#0d2128);
+--duluth:light-dark(#2457c5,#7aa2ff);--hermantown:light-dark(#0c8a5b,#4fd39d);--superior:light-dark(#b8640f,#f2a54a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
-h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}
+h1,h2,.brand{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:750;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,52px);max-width:22ch}h2{font-size:clamp(22px,3vw,30px)}
 a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:var(--sky);color:var(--onsky);padding:28px 0 24px}
-header p{max-width:68ch;margin:10px 0 0;opacity:.92}
-.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:20px}
-.figs div{font-size:14px}.figs b{display:block;font:600 34px/1.1 Outfit,sans-serif}
-.figs .hot b{color:var(--acc)}
-.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:24px 0}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-#map{width:100%;aspect-ratio:4/3;display:block;background:var(--land);border-radius:10px}
-.note{font-size:13px;color:var(--mut);margin:6px 0 0}
-.leads{display:grid;gap:10px;align-content:start}
-.lead{background:var(--card);border-radius:10px;padding:12px 14px;cursor:pointer;border:2px solid transparent}
-.lead:hover,.lead.on{border-color:var(--acc)}
-.lead b{display:block}.lead span{font-size:14px;color:var(--mut)}
-section{padding:8px 0 32px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-input,select{font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-input{flex:1 1 220px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:start;font-weight:600;color:var(--mut);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--line)}
-td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-tr.hot td:first-child{box-shadow:inset 4px 0 var(--acc)}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc);color:#10223a;font-weight:600;white-space:nowrap}
-footer{background:var(--sky);color:var(--onsky);padding:24px 0;font-size:14px}
-footer p{max-width:75ch;margin:0 0 8px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+:focus-visible{outline:3px solid var(--hull);outline-offset:2px}
+
+/* masthead */
+header{background:var(--lake);color:var(--onlake);padding:18px 0 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:repeating-linear-gradient(90deg,transparent 0 38px,rgb(255 255 255/.06) 38px 40px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font-size:17px;font-stretch:110%}
+.top .meta{margin-inline-start:auto;font-size:14px;opacity:.85;text-align:end}
+#bridge{width:86px;height:46px;flex:none}
+header p.lede{max-width:64ch;margin:12px 0 0;opacity:.92}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:22px;position:relative;z-index:1}
+.figs div{font-size:14px;opacity:.95}.figs b{display:block;font:800 36px/1.05 Archivo,sans-serif;font-stretch:115%}
+.figs .hot b{color:#ffb4a6}
+
+/* toolbar */
+.bar{background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;z-index:5}
+@media(min-width:900px){.bar{position:sticky;top:0}}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 220px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--mut)}
+input[type=search],select{font:16px Inter,sans-serif;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=search]{width:100%;padding:10px 14px 10px 42px}
+select{padding:8px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.lead-toggle[aria-pressed=true]{background:var(--hull);border-color:var(--hull);color:#fff}
+
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:20px 0 28px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative}
+@media(min-width:900px){.mapbox{position:sticky;top:84px;align-self:start}}
+#map{width:100%;aspect-ratio:1/1;max-height:76vh;display:block;background:var(--land);border-radius:14px;touch-action:none;cursor:grab}
+#map.drag{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+#count{font-size:14px;color:var(--mut)}
+#list{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--mut)}
+.card.on{border-color:var(--hull);box-shadow:0 0 0 2px var(--hull)}
+.card.lead{border-inline-start:5px solid var(--hull)}
+.card h3{font:700 17px/1.25 Archivo,sans-serif;font-stretch:108%;margin:4px 0 4px}
+.card p{margin:0;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--mut)}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--ice);color:var(--ink);white-space:nowrap}
+.tag.up{background:var(--hull);color:#fff}
+.tag.lead{background:color-mix(in srgb,var(--hull) 14%,transparent);color:var(--hull)}
+.src{font-size:13px;margin-inline-start:auto}
+mark{background:color-mix(in srgb,var(--hull) 22%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.more{margin:12px auto 0;display:flex}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+
+/* activity */
+.band{background:var(--ice);padding:28px 0 32px;border-top:1px solid var(--line)}
+.band p{color:var(--mut);margin:6px 0 16px;max-width:70ch}
+#months{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;align-items:end;height:200px}
+.mo{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;border-radius:8px;padding:0;border:0;background:none;min-height:0}
+.mo .stack{display:flex;flex-direction:column-reverse;width:100%;border-radius:6px 6px 0 0;overflow:hidden;transition:opacity .2s}
+.mo .stack span{display:block;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.mo[aria-pressed=true] .stack{outline:3px solid var(--hull);outline-offset:2px}
+.mo.dim .stack{opacity:.35}
+.mlab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+.faq{padding:30px 0 36px}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font:700 18px/1.35 Archivo,sans-serif;font-stretch:108%;padding:12px 0;min-height:44px}
+.faq details p{margin:0 0 14px;max-width:75ch;color:var(--ink)}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+footer{background:var(--lake);color:var(--onlake);padding:28px 0 34px;font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+footer h4{font:700 15px Archivo,sans-serif;margin:0 0 6px}
+footer p{margin:0 0 8px;opacity:.9}
+
+/* map animation */
+.pt{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+/* bridge */
+#span{animation:lift 9s ease-in-out infinite}
+#boat{animation:sail 9s linear infinite}
+@keyframes lift{0%,12%{transform:translateY(0)}30%,62%{transform:translateY(-17px)}80%,100%{transform:translateY(0)}}
+@keyframes sail{0%,22%{transform:translateX(-40px)}72%,100%{transform:translateX(130px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.top .meta{display:none}.figs b{font-size:28px}}
+</style>
 </head>
 <body>
 <header><div class="wrap">
-<h1 id="headline">Commercial leads in a year of Twin Ports filings</h1>
-<p>Development items from the last 12 months of public agendas: Duluth's Planning Commission, Hermantown's Planning &amp; Zoning Commission and economic development authority, and Superior's Plan Commission, Common Council and Redevelopment Authority. Commercial projects, new business licenses and small business grants are marked in orange.</p>
+<div class="top">
+<svg id="bridge" viewBox="0 0 90 48" aria-hidden="true">
+<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">
+<path d="M14 46V6h10v40M66 46V6h10v40M14 6l10 8M24 6l-10 8M66 6l10 8M76 6l-10 8M14 14h10M66 14h10M14 24h10M66 24h10"/>
+</g>
+<g id="span"><rect x="24" y="33" width="42" height="6" fill="#fff"/><path d="M24 33l7-5h28l7 5" fill="none" stroke="#fff" stroke-width="1.6"/></g>
+<g id="boat"><path d="M2 44h22l-3 3H5z" fill="var(--hull)"/><rect x="5" y="40" width="5" height="4" fill="#fff"/></g>
+<path d="M0 47.2h90" stroke="#9fd3e6" stroke-width="1.6"/>
+</svg>
+<span class="brand">Twin Ports development tracker</span>
+<span class="meta">Duluth · Hermantown · Superior<br><span id="built"></span></span>
+</div>
+<h1 id="headline">Commercial projects in Twin Ports filings</h1>
+<p class="lede">Every development item from the last year of public agendas in Duluth, Hermantown and Superior, checked daily. Commercial projects are marked in red.</p>
 <div class="figs" id="figs"></div>
 </div></header>
 
+<div class="bar"><div class="wrap">
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="q" type="search" placeholder="Search businesses, addresses, project types" aria-label="Search" autocomplete="off"></label>
+<div class="chips" id="cities"></div>
+<button type="button" class="lead-toggle" id="leadsOnly" aria-pressed="true">Commercial only</button>
+<select id="type" aria-label="Filter by type"><option value="">All types</option></select>
+</div></div>
+
 <div class="wrap main">
-<div>
-<svg id="map" role="img" aria-label="Map of Duluth, Hermantown and Superior showing agenda item locations"></svg>
-<p class="note">Water outlines from US Census TIGER data. Points are geocoded with the US Census geocoder; items listed only by parcel number aren't mapped.</p>
+<div class="mapbox">
+<svg id="map" role="img" aria-label="Map of Duluth, Hermantown and Superior with project locations"></svg>
+<div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zreset" aria-label="Show whole area">⤢</button></div>
+<p class="note">Drag to pan, scroll or use + and − to zoom. Items listed only by parcel number or a road intersection aren't on the map.</p>
 </div>
 <div>
-<h2>Commercial leads</h2>
-<div class="ctl" id="leadcity"></div>
-<div class="leads" id="leads"></div>
+<div class="results-head"><h2 id="rtitle">Commercial projects</h2><span id="count"></span></div>
+<div id="list"><!--STATIC--></div>
+<button type="button" class="more" id="more" hidden>Show more</button>
 </div>
 </div>
 
-<section><div class="wrap">
-<h2>All agenda items</h2>
-<div class="ctl">
-<input id="q" type="search" placeholder="Search address, applicant or title" aria-label="Search">
-<select id="type" aria-label="Filter by type"><option value="">All types</option></select>
-<select id="city" aria-label="Filter by city"><option value="">All cities</option><option>Duluth</option><option>Hermantown</option><option>Superior</option></select>
-<select id="kind" aria-label="Filter by kind"><option value="">Projects and policy</option><option value="project">Projects only</option><option value="policy">Policy only</option><option value="lead">Commercial leads only</option></select>
-</div>
-<div class="scroll"><table class="stack"><thead><tr><th>Meeting</th><th>City</th><th>Project</th><th>Location</th><th>Applicant</th><th>Type</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="note" id="count"></p>
+<section class="band"><div class="wrap">
+<h2>Activity by month</h2>
+<p>Items on each month's agendas, by city. Tap a month to filter to it.</p>
+<div id="months"></div>
+<div class="mlab" id="mlab"></div>
+<div class="legend" id="legend"></div>
 </div></section>
 
-<footer><div class="wrap">
-<p>Sources: duluth-mn.legistar.com (Duluth Planning Commission), hermantownmn.portal.civicclerk.com (Hermantown Planning &amp; Zoning, HEDA) and superiorwi.gov/AgendaCenter (Superior Plan Commission, Common Council, Redevelopment Authority). Projects that need no public hearing or license, such as a coffee shop on already-zoned land, only appear in building permits, which neither city publishes in bulk.</p>
-<p>Story: <a href="genesis.html">Genesis Attachments is buying the city land beside its Connors Point plant</a>.</p>
-<p>Built <span id="built"></span>. Items filed by private individuals that aren't commercial leads are left out. <a href="https://github.com/ry-ops/twinports-dev-tracker">Source code</a>.</p>
+<section class="faq"><div class="wrap">
+<h2>Questions</h2>
+<!--FAQ-->
+</div></section>
+
+<footer><div class="wrap cols">
+<div><h4>Sources</h4>
+<p><a href="https://duluth-mn.legistar.com/Calendar.aspx">Duluth Planning Commission</a> (Legistar)</p>
+<p><a href="https://hermantownmn.portal.civicclerk.com/">Hermantown Planning &amp; Zoning and HEDA</a> (CivicClerk)</p>
+<p><a href="https://www.superiorwi.gov/AgendaCenter">Superior Plan Commission, Common Council, Redevelopment Authority</a></p></div>
+<div><h4>How it works</h4>
+<p>Agendas are checked every morning, including agendas already posted for meetings in the next 45 days. Items are pulled out automatically, so check the source agenda before relying on one.</p>
+<p>Projects that need no hearing or license only appear in building permits, which none of these cities publishes in bulk.</p></div>
+<div><h4>More</h4>
+<p><a href="genesis.html">Story: Genesis Attachments is buying the city land beside its Connors Point plant</a></p>
+<p>Items filed by private individuals that aren't commercial are left out.</p>
+<p>Open data: <a href="data/items.json">JSON</a> · <a href="data/items.csv">CSV</a></p>
+<p><a href="https://github.com/ry-ops/twinports-dev-tracker">Source code on GitHub</a></p></div>
 </div></footer>
 
 <script>
 {
 const D = /*DATA*/[];
-const BUILT = "/*BUILT*/";
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
-const projects = D.filter(d => d.kind === 'project'), leads = D.filter(d => d.lead);
-const leadCount = new Set(leads.map(d => [d.city, d.meeting_date, d.applicant || d.title, d.location].join('|'))).size;
-document.getElementById('built').textContent = BUILT;
-document.getElementById('headline').textContent = `${leadCount} commercial leads in a year of Twin Ports filings`;
-document.getElementById('figs').innerHTML = [
-  ['hot', leadCount, 'commercial leads'], ['', projects.length, 'project items'],
-  ...['Duluth', 'Hermantown', 'Superior'].map(c => ['', D.filter(d => d.city === c).length, c + ' items'])
-].map(([c, n, l]) => `<div class="${c}"><b>${n}</b>${l}</div>`).join('');
-
-// leads list (newest first)
-const leadsEl = document.getElementById('leads');
-// one project often needs several approvals at one meeting (permit, plat, wetland plan): show it once
-const groups = new Map();
-for (const d of leads) {
-  const key = [d.city, d.meeting_date, d.applicant || d.title, d.location].join('|');
-  if (groups.has(key)) { const g = groups.get(key); if (!g.types.includes(d.type)) g.types.push(d.type); }
-  else groups.set(key, { ...d, types: [d.type] });
-}
-const sortedLeads = [...groups.values()].sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
-let leadCity = '';
-try { leadCity = localStorage.getItem('tp-leadcity') || ''; } catch (e) {}
-const lc = document.getElementById('leadcity');
-function showLeads() {
-  lc.innerHTML = ['', 'Duluth', 'Hermantown', 'Superior'].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === leadCity}">${c || 'All'} (${sortedLeads.filter(d => !c || d.city === c).length})</button>`).join('');
-  leadsEl.innerHTML = sortedLeads.map((d, i) => leadCity && d.city !== leadCity ? '' : `<div class="lead" tabindex="0" data-i="${i}"><b>${esc(d.applicant || d.action)}</b><span>${esc(d.city)} · ${esc(d.action)}${d.location ? ' · ' + esc(d.location) : ''} · ${fmt(d.meeting_date)}${d.types.length > 1 ? ' · ' + esc(d.types.join(', ')) : ''}</span></div>`).join('');
-}
-lc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; leadCity = b.dataset.c; try { localStorage.setItem('tp-leadcity', leadCity); } catch (e) {} sel = -1; showLeads(); draw(); });
-
-// schematic map
-const svg = document.getElementById('map');
 const WATER = /*WATER*/[];
-const LABELS = [['Duluth',-92.12,46.80],['Hermantown',-92.27,46.822],['Superior, WI',-92.06,46.675],['Lake Superior',-91.98,46.80],['St. Louis Bay',-92.17,46.738]];
-let sel = -1;
-showLeads();
-function draw() {
-  const w = svg.clientWidth, h = svg.clientHeight; if (!w) return;
-  const lon0 = -92.33, lon1 = -91.96, lat0 = 46.645, lat1 = 46.87, k = Math.cos(46.75 * Math.PI / 180);
-  const s = Math.min(w / ((lon1 - lon0) * k), h / (lat1 - lat0));
-  const ox = (w - (lon1 - lon0) * k * s) / 2, oy = (h - (lat1 - lat0) * s) / 2;
-  const P = (lon, lat) => [ox + (lon - lon0) * k * s, oy + (lat1 - lat) * s];
-  const path = pts => 'M' + pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
-  const pts = D.filter(d => d.lat);
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.innerHTML = `<path d="${WATER.map(path).join('')}" fill="var(--water)" fill-rule="evenodd"/>` +
-    LABELS.map(([t, lo, la]) => { const [x, y] = P(lo, la); return `<text x="${x}" y="${y}" font-size="14" font-family="Outfit,sans-serif" fill="var(--mut)" text-anchor="middle">${t}</text>`; }).join('') +
-    pts.filter(d => !d.lead).map(d => { const [x, y] = P(d.lon, d.lat); return `<circle cx="${x}" cy="${y}" r="5" fill="var(--ink)" opacity=".55"><title>${esc(d.title)}</title></circle>`; }).join('') +
-    sortedLeads.map((d, i) => { if (!d.lat || (leadCity && d.city !== leadCity)) return ''; const [x, y] = P(d.lon, d.lat); return `<circle cx="${x}" cy="${y}" r="${i === sel ? 11 : 7}" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"><title>${esc(d.applicant || '')}: ${esc(d.title)}</title></circle>`; }).join('');
-}
-const ro = new ResizeObserver(draw); ro.observe(svg);
-const pick = el => { sel = sel === +el.dataset.i ? -1 : +el.dataset.i; leadsEl.querySelectorAll('.lead').forEach(e => e.classList.toggle('on', +e.dataset.i === sel)); draw(); };
-leadsEl.addEventListener('click', e => { const el = e.target.closest('.lead'); if (el) pick(el); });
-leadsEl.addEventListener('keydown', e => { const el = e.target.closest('.lead'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(el); } });
+const BUILT = "/*BUILTISO*/";
+const CITIES = ['Duluth', 'Hermantown', 'Superior'];
+const CVAR = { Duluth: 'var(--duluth)', Hermantown: 'var(--hermantown)', Superior: 'var(--superior)' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateOf = s => new Date(s + 'T12:00:00');
+const fmt = s => dateOf(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+const isUp = d => d.meeting_date > today;
+const isNew = d => !isUp(d) && (now - dateOf(d.meeting_date)) / 864e5 <= 30;
 
-// table
-const typeSel = document.getElementById('type');
-typeSel.innerHTML += [...new Set(D.map(d => d.type))].sort().map(t => `<option>${esc(t)}</option>`).join('');
-const q = document.getElementById('q'), kind = document.getElementById('kind'), city = document.getElementById('city');
-function render() {
-  const s = q.value.trim().toLowerCase(), t = typeSel.value, k = kind.value, c = city.value;
-  const rows = D.filter(d => (!c || d.city === c) && (!t || d.type === t) && (!k || (k === 'lead' ? d.lead : d.kind === k)) &&
-    (!s || [d.title, d.location, d.applicant, d.file].join(' ').toLowerCase().includes(s)))
-    .sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
-  document.getElementById('rows').innerHTML = rows.map(d => `<tr class="${d.lead ? 'hot' : ''}"><td>${fmt(d.meeting_date)}</td><td>${esc(d.city)}</td><td>${esc(d.action)}${d.lead ? ' <span class="tag">lead</span>' : ''}</td><td>${esc(d.location)}</td><td>${esc(d.applicant)}</td><td>${esc(d.type)}</td><td>${d.source ? `<a href="${esc(d.source)}">${esc(d.file)}</a>` : esc(d.file)}</td></tr>`).join('');
-  document.getElementById('count').textContent = `${rows.length} of ${D.length} items`;
+// one project often needs several approvals at one meeting: group them into one result
+const groups = new Map();
+for (const d of D) {
+  const key = d.lead ? [d.city, d.meeting_date, d.applicant || d.title, d.location].join('|') : d.id;
+  if (groups.has(key)) { const g = groups.get(key); if (!g.types.includes(d.type)) g.types.push(d.type); g.ids.push(d.id); }
+  else groups.set(key, { ...d, types: [d.type], ids: [d.id], hay: '' });
 }
-[q, typeSel, kind, city].forEach(el => el.addEventListener('input', render));
-render();
+const R = [...groups.values()].sort((a, b) => b.meeting_date.localeCompare(a.meeting_date));
+for (const r of R) r.hay = [r.applicant, r.title, r.action, r.location, r.types.join(' '), r.city, r.body].join(' ').toLowerCase();
+
+// state, remembered in this browser
+const S = { q: '', city: '', leads: true, type: '', month: '', sel: null, shown: 40 };
+try { Object.assign(S, JSON.parse(localStorage.getItem('tp-filters') || '{}'), { q: '', sel: null, shown: 40, month: '' }); } catch (e) {}
+const fromHash = () => { const h = location.hash.slice(1); const c = CITIES.find(c => c.toLowerCase() === h); if (c) S.city = c; else if (h === 'all') S.city = ''; };
+fromHash();
+addEventListener('hashchange', () => { fromHash(); update(true); });
+const save = () => { try { localStorage.setItem('tp-filters', JSON.stringify({ city: S.city, leads: S.leads, type: S.type })); } catch (e) {} };
+
+// header
+document.getElementById('built').textContent = BUILT ? 'Updated ' + fmt(BUILT) : '';
+const leadsN = R.filter(r => r.lead).length, upN = R.filter(isUp).length;
+document.getElementById('headline').textContent = `${leadsN} commercial projects in a year of Twin Ports filings`;
+document.getElementById('figs').innerHTML = [['hot', leadsN, 'commercial projects'], ['', R.length, 'agenda items'], ['', upN, 'on upcoming agendas'],
+  ...CITIES.map(c => ['', R.filter(r => r.city === c).length, c])].map(([c, n, l]) => `<div class="${c}"><b>${n}</b>${esc(l)}</div>`).join('');
+
+// controls
+const $ = id => document.getElementById(id);
+const types = [...new Set(R.flatMap(r => r.types))].sort();
+$('type').innerHTML += types.map(t => `<option>${esc(t)}</option>`).join('');
+$('type').value = S.type;
+function chips() {
+  $('cities').innerHTML = ['', ...CITIES].map(c => `<button type="button" data-c="${c}" aria-pressed="${S.city === c}">${c ? `<span class="dot" style="background:${CVAR[c]}"></span>` : ''}${c || 'All cities'}</button>`).join('');
+  $('leadsOnly').setAttribute('aria-pressed', S.leads);
+}
+$('cities').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.city = b.dataset.c; save(); history.replaceState(null, '', '#' + (S.city ? S.city.toLowerCase() : 'all')); update(true); });
+$('leadsOnly').addEventListener('click', () => { S.leads = !S.leads; save(); update(); });
+$('type').addEventListener('input', e => { S.type = e.target.value; save(); update(); });
+let qt; $('q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); update(); }, 120); });
+$('more').addEventListener('click', () => { S.shown += 40; list(); });
+
+const match = r => (!S.city || r.city === S.city) && (!S.leads || r.lead) && (!S.type || r.types.includes(S.type)) &&
+  (!S.month || r.meeting_date.startsWith(S.month)) && (!S.q || S.q.split(/\s+/).every(w => r.hay.includes(w)));
+const hi = s => { let o = esc(s); if (!S.q) return o; for (const w of S.q.split(/\s+/).filter(w => w.length > 1)) o = o.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;'), 'gi'), m => `<mark>${m}</mark>`); return o; };
+
+function card(r) {
+  const title = r.applicant || r.action;
+  const sub = r.applicant ? r.action : (r.action !== r.title ? r.title : '');
+  return `<article class="card${r.lead ? ' lead' : ''}${S.sel === r.id ? ' on' : ''}" data-id="${r.id}" tabindex="0">
+  <div class="row"><span class="dot" style="background:${CVAR[r.city]}"></span>${esc(r.city)} · ${esc(r.body)} · ${fmt(r.meeting_date)}
+  ${isUp(r) ? '<span class="tag up">Upcoming</span>' : isNew(r) ? '<span class="tag">New</span>' : ''}</div>
+  <h3>${r.lead ? `<a href="p/${r.id}.html" onclick="event.stopPropagation()">${hi(title)}</a>` : hi(title)}</h3>${sub && sub !== title ? `<p>${hi(sub)}</p>` : ''}
+  <div class="row" style="margin-top:8px">${r.location ? `<span>${hi(r.location)}</span>` : ''}${r.types.map(t => `<span class="tag${r.lead ? ' lead' : ''}">${esc(t)}</span>`).join('')}
+  ${r.source ? `<a class="src" href="${esc(r.source)}" onclick="event.stopPropagation()">Agenda</a>` : ''}</div></article>`;
+}
+let F = [];
+function list() {
+  $('list').innerHTML = F.length ? F.slice(0, S.shown).map(card).join('') : '<div class="empty">Nothing matches. Try another word, or turn off “Commercial only”.</div>';
+  $('more').hidden = F.length <= S.shown;
+  $('count').textContent = `${F.length} of ${R.length}`;
+  $('rtitle').textContent = S.leads ? 'Commercial projects' : 'All agenda items';
+}
+function update(refit) {
+  chips(); F = R.filter(match); S.shown = 40; list(); points(); months();
+  if (refit) fitTo(F.filter(r => r.lat));
+}
+$('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) select(c.dataset.id, true); });
+$('list').addEventListener('keydown', e => { const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(c.dataset.id, true); } });
+function select(id, fly) {
+  S.sel = S.sel === id ? null : id;
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('on', c.dataset.id === S.sel));
+  const r = R.find(r => r.id === S.sel);
+  if (fly && r && r.lat) { const [x, y] = P0(r.lon, r.lat); V.z = Math.max(V.z, 4); V.x = W / 2 - x * V.z; V.y = H / 2 - y * V.z; view(); }
+  points();
+  if (!fly && r) { const c = document.querySelector(`.card[data-id="${r.id}"]`); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+
+// map: geometry drawn once in base coordinates, pan and zoom by transform
+const svg = $('map'); let W = 0, H = 0, s0 = 1;
+const B = [-92.34, 46.645, -91.96, 46.875], K = Math.cos(46.76 * Math.PI / 180);
+const P0 = (lon, lat) => [(lon - B[0]) * K * s0 + (W - (B[2] - B[0]) * K * s0) / 2, (B[3] - lat) * s0 + (H - (B[3] - B[1]) * s0) / 2];
+const V = { x: 0, y: 0, z: 1 }; let fitted = false;
+const LABELS = [['Duluth', -92.13, 46.80], ['Hermantown', -92.265, 46.818], ['Superior', -92.075, 46.69], ['Lake Superior', -92.02, 46.835], ['St. Louis Bay', -92.16, 46.735]];
+function base() {
+  W = svg.clientWidth; H = svg.clientHeight; if (!W) return;
+  s0 = Math.min(W / ((B[2] - B[0]) * K), H / (B[3] - B[1]));
+  const path = WATER.map(r => 'M' + r.map(p => P0(p[0], p[1]).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<g id="vw"><path d="${path}" fill="var(--water)" fill-rule="evenodd"/><g id="lb"></g><g id="pts"></g></g>`;
+  if (!fitted && S.city) { fitted = true; fitTo(F.filter(r => r.lat)); } else view();
+}
+function view() {
+  const g = svg.querySelector('#vw'); if (!g) return;
+  g.setAttribute('transform', `translate(${V.x.toFixed(1)},${V.y.toFixed(1)}) scale(${V.z})`);
+  svg.querySelector('#lb').innerHTML = LABELS.map(([t, lo, la]) => { const [x, y] = P0(lo, la); return `<text x="${x}" y="${y}" font-size="${14 / V.z}" font-family="Archivo,sans-serif" font-weight="700" fill="var(--mut)" text-anchor="middle" pointer-events="none">${t}</text>`; }).join('');
+  points();
+}
+let drawn = false;
+function points() {
+  const g = svg.querySelector('#pts'); if (!g) return;
+  const z = V.z, vis = F.filter(r => r.lat).sort((a, b) => a.lead - b.lead || (a.id === S.sel) - (b.id === S.sel));
+  g.innerHTML = vis.map((r, i) => {
+    const [x, y] = P0(r.lon, r.lat), sel = r.id === S.sel, rad = (r.lead ? 7 : 5) * (sel ? 1.6 : 1) / z;
+    const ring = (isUp(r) || isNew(r)) && r.lead ? `<circle class="pulse" cx="${x}" cy="${y}" r="${rad}" fill="none" stroke="var(--hull)" stroke-width="${2 / z}"/>` : '';
+    return `${ring}<circle class="${drawn ? '' : 'pt'}" style="animation-delay:${drawn ? 0 : Math.min(i * 12, 900)}ms;cursor:pointer" data-id="${r.id}" cx="${x}" cy="${y}" r="${rad}" fill="${CVAR[r.city]}" stroke="${r.lead ? 'var(--hull)' : 'var(--land)'}" stroke-width="${(r.lead ? 2.5 : 1.5) / z}"><title>${esc((r.applicant ? r.applicant + ': ' : '') + r.action)}</title></circle>`;
+  }).join('');
+  drawn = true;
+}
+function fitTo(rs) {
+  if (!rs.length || !W) { V.x = 0; V.y = 0; V.z = 1; return view(); }
+  const xy = rs.map(r => P0(r.lon, r.lat)), xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
+  const bw = Math.max(...xs) - Math.min(...xs) + 80, bh = Math.max(...ys) - Math.min(...ys) + 80;
+  V.z = Math.min(8, Math.max(1, Math.min(W / bw, H / bh)));
+  V.x = W / 2 - (Math.min(...xs) + Math.max(...xs)) / 2 * V.z; V.y = H / 2 - (Math.min(...ys) + Math.max(...ys)) / 2 * V.z; view();
+}
+function zoomAt(f, cx = W / 2, cy = H / 2) { const z = Math.min(40, Math.max(1, V.z * f)); V.x = cx - (cx - V.x) * z / V.z; V.y = cy - (cy - V.y) * z / V.z; V.z = z; view(); }
+$('zin').onclick = () => zoomAt(1.6); $('zout').onclick = () => zoomAt(1 / 1.6); $('zreset').onclick = () => { V.x = 0; V.y = 0; V.z = 1; view(); };
+svg.addEventListener('wheel', e => { e.preventDefault(); const b = svg.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - b.left, e.clientY - b.top); }, { passive: false });
+let drag = null;
+svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y, moved: false }; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; svg.classList.add('drag'); } V.x = drag.vx + dx; V.y = drag.vy + dy; if (drag.moved) view(); });
+svg.addEventListener('pointerup', e => {
+  svg.classList.remove('drag');
+  if (drag && !drag.moved) { const t = document.elementFromPoint(e.clientX, e.clientY); const id = t && t.dataset && t.dataset.id; if (id) select(id, false); }
+  drag = null;
+});
+const ro = new ResizeObserver(base); ro.observe(svg);
+
+// activity by month (last 12 months plus upcoming)
+const monthKeys = (() => { const ks = new Set(D.map(d => d.meeting_date.slice(0, 7))); return [...ks].sort().slice(-14); })();
+document.documentElement.style.setProperty('--n', monthKeys.length);
+function months() {
+  const base = R.filter(r => (!S.city || r.city === S.city) && (!S.leads || r.lead) && (!S.type || r.types.includes(S.type)) && (!S.q || S.q.split(/\s+/).every(w => r.hay.includes(w))));
+  const per = monthKeys.map(k => CITIES.map(c => base.filter(r => r.city === c && r.meeting_date.startsWith(k)).length));
+  const max = Math.max(1, ...per.map(a => a.reduce((x, y) => x + y, 0)));
+  $('months').innerHTML = monthKeys.map((k, i) => {
+    const tot = per[i].reduce((x, y) => x + y, 0);
+    return `<button type="button" class="mo${S.month && S.month !== k ? ' dim' : ''}" data-m="${k}" aria-pressed="${S.month === k}" aria-label="${k}: ${tot} items"><span class="stack" style="height:${Math.round(tot / max * 180)}px">${per[i].map((n, j) => n ? `<span style="height:${n / tot * 100}%;background:${CVAR[CITIES[j]]};animation-delay:${i * 40}ms" title="${CITIES[j]}: ${n}"></span>` : '').join('')}</span></button>`;
+  }).join('');
+  $('mlab').innerHTML = monthKeys.map(k => `<span>${dateOf(k + '-01').toLocaleDateString('en-US', { month: 'short' })}${k.endsWith('-01') ? '<br>' + k.slice(0, 4) : ''}</span>`).join('');
+}
+$('months').addEventListener('click', e => { const b = e.target.closest('.mo'); if (!b) return; S.month = S.month === b.dataset.m ? '' : b.dataset.m; update(); });
+$('legend').innerHTML = CITIES.map(c => `<span><span class="dot" style="background:${CVAR[c]}"></span>${c}</span>`).join('') + '<span><span class="dot" style="background:var(--card);box-shadow:inset 0 0 0 2.5px var(--hull)"></span>Commercial (map ring)</span>';
+
+update();
 }
 </script>
 </body>

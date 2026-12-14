@@ -52,6 +52,9 @@ LEAD = re.compile(r"commercial|industrial|apartment|\bunits?\b|retail|restaurant
                   r"contractor|business|drive-through|multi-family|multifamily|townhome|development agreement|TIF|"
                   r"tax increment|PayG", re.I)
 
+BUILDING = re.compile(r"\d[\d,]* square foot|dealership|automotive|manufactur|sales and service|facility", re.I)
+ACCESSORY = re.compile(r"accessory structure|garage|shed|single[- ]family|residence|dwelling", re.I)
+
 def structure(it, body, date, url):
     t = re.sub(r"\s+", " ", it["title"]).strip()
     applicant = re.search(r"application by (.+?) for (?:a |an |the )?", t) or re.search(r"application for (?:a |an )?[A-Z][\w ()&/-]+? by (.+?) for ", t)
@@ -61,6 +64,12 @@ def structure(it, body, date, url):
     zone = re.search(r"in an? ([A-Z][\w-]*,? [\w/ ]+?) zoning district", t)
     residential = bool(zone and zone.group(1).startswith("R")) and not re.search(r"apartment|units|multi", t, re.I)
     what = re.search(r"(?:for|associated with) the ((?:construction|development) of .+?)(?:\. | on a property| on approximately| on a \d| including| The |$)", t)
+    # zoning district names ("BLM, Business and Light Manufacturing") say nothing about the project itself
+    scan = re.sub(r"(?:zoning of|zoned|in an?|to) [A-Z][\w-]*, [A-Z][\w ,/&-]*?(?= zoning district|,| with|\.)", "", t)
+    lead = (not residential) and (bool(LEAD.search(scan)) or bool(BUILDING.search(scan) and not ACCESSORY.search(scan)))
+    if typ == "Rezoning":
+        to = re.search(r"(?:proposed rezoning (?:of [^.]*?)?to|rezoning to) ([A-Z][\w-]*)", t)
+        lead = bool(to and not to.group(1).startswith("R"))
     who = applicant.group(1).strip() if applicant else None
     paren = re.match(r"^[^()]+\((.+)\)$", who or "")
     if paren: who = paren.group(1).strip()  # "Jane Doe (Acme Co.)" -> the business
@@ -71,13 +80,13 @@ def structure(it, body, date, url):
         "location": addr.group(1).strip() if addr else (quad.group(1)[0].upper() + quad.group(1)[1:] if quad else None),
         "action": (what.group(1)[0].upper() + what.group(1)[1:]) if what else (typ if applicant else t),
         "kind": "policy" if typ in ("Code / policy", "Comprehensive plan amendment") else "project",
-        "lead": (not residential) and bool(LEAD.search(t)),
+        "lead": lead,
     }
 
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     today = dt.date.today(); items = []
-    for e in events(today - dt.timedelta(days=365), today):
+    for e in events(today - dt.timedelta(days=365), today + dt.timedelta(days=45)):
         body = e.get("categoryName")
         if body not in BOARDS: continue
         files = {f.get("type"): f for f in e.get("publishedFiles") or []}
@@ -85,7 +94,7 @@ if __name__ == "__main__":
         if not f: continue
         date = e["startDateTime"][:10]
         pdf = out / f"hermantown-{re.sub(r'[^a-z]+', '-', body.lower()).strip('-')}-{date}-{f['fileId']}.pdf"
-        if not pdf.exists():
+        if not pdf.exists() or date >= today.isoformat():
             pdf.write_bytes(get(f"{API}/Meetings/GetMeetingFileStream(fileId={f['fileId']},plainText=false)")); time.sleep(1)
         txt = pdf.with_suffix(".txt")
         subprocess.run(["pdftotext", "-layout", "-l", "6", str(pdf), str(txt)], check=True, stderr=subprocess.DEVNULL)

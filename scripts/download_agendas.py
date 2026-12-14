@@ -6,10 +6,10 @@ out.mkdir(parents=True, exist_ok=True)
 today = dt.date.today()
 for m in meetings:
     d = dt.datetime.strptime(m["date"], "%m/%d/%Y").date()
-    if not m["agenda_pdf"] or not (today - dt.timedelta(days=days) <= d <= today):
+    if not m["agenda_pdf"] or not (today - dt.timedelta(days=days) <= d <= today + dt.timedelta(days=45)):
         continue
     pdf = out / f"{d.isoformat()}-agenda.pdf"
-    if not pdf.exists():
+    if not pdf.exists() or d >= today:
         req = urllib.request.Request(m["agenda_pdf"], headers={"User-Agent": UA})
         pdf.write_bytes(urllib.request.urlopen(req, timeout=60).read()); time.sleep(1)
     subprocess.run(["pdftotext", "-layout", str(pdf), str(pdf.with_suffix(".txt"))], check=True)

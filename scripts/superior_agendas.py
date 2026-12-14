@@ -88,9 +88,9 @@ if __name__ == "__main__":
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     today, items = dt.date.today(), []
     for body, d, url in list_agendas(sys.argv[2:]):
-        if not (today - dt.timedelta(days=365) <= d <= today): continue
+        if not (today - dt.timedelta(days=365) <= d <= today + dt.timedelta(days=45)): continue
         pdf = out / f"superior-{re.sub(r'[^a-z]+', '-', body.lower()).strip('-')}-{d}.pdf"
-        if not pdf.exists(): pdf.write_bytes(get(url)); time.sleep(0.5)
+        if not pdf.exists() or d >= today: pdf.write_bytes(get(url)); time.sleep(0.5)
         txt = pdf.with_suffix(".txt")
         subprocess.run(["pdftotext", "-layout", str(pdf), str(txt)], check=True)
         text = txt.read_text(errors="replace")
