@@ -29,6 +29,8 @@ jobs:
             data/raw-superior
             data/raw-hermantown
             data/geocache.json
+            data/stormwater-wi.json
+            data/stormwater.json
             data/meetings.json
           key: agendas-${{ github.run_id }}
           restore-keys: agendas-

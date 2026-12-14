@@ -11,6 +11,7 @@ A map and list of development activity in Duluth and Hermantown, MN and Superior
 | Duluth | [duluth-mn.legistar.com](https://duluth-mn.legistar.com/Calendar.aspx) | Planning Commission |
 | Hermantown | [hermantownmn.portal.civicclerk.com](https://hermantownmn.portal.civicclerk.com/) (CivicClerk API) | Planning & Zoning Commission, Economic Development Authority (HEDA) |
 | Superior | [superiorwi.gov/AgendaCenter](https://www.superiorwi.gov/AgendaCenter) | Plan Commission, Common Council, Redevelopment Authority |
+| Superior | [WI DNR stormwater permit search](https://apps.dnr.wi.gov/swampereporting/Stormwater/SearchCS) | Construction site stormwater permits (sites of an acre or more), filed in the past year |
 
 From each agenda it pulls the items about land use and new business: site plans, rezonings, variances, subdivisions, land sales, development agreements, TIF districts, small business grants and new business licenses. Items get an address, an applicant and a type, and are geocoded with the US Census geocoder. Every item links to the agenda it came from.
 
@@ -18,7 +19,7 @@ Commercial items are flagged as **leads** by keyword. The flagging is rough: che
 
 ## What it misses
 
-Projects that need no public hearing or license, such as a shop on land already zoned for it, only show up in building permits. None of the cities publishes permits in bulk.
+Projects that need no public hearing or license, such as a shop on land already zoned for it, only show up in building permits. None of the cities publishes permits in bulk. For Superior, Wisconsin DNR construction stormwater permits cover part of the gap: any site that disturbs an acre or more needs one, hearing or not, and the application usually comes in weeks before ground breaks. Minnesota's equivalent (MPCA) isn't read yet; see `roadmap.md`.
 
 ## Privacy
 
@@ -39,6 +40,7 @@ A GitHub Action runs this daily, commits `data/items.json` when it changes, and 
 - `scripts/legistar_meetings.py`, `download_agendas.py`, `parse_agendas.py`: Duluth
 - `scripts/superior_agendas.py`: Superior
 - `scripts/hermantown_agendas.py`: Hermantown
+- `scripts/wi_stormwater.py`: Superior stormwater permits (WI DNR); `data/stormwater-wi.json` caches permit details
 - `scripts/combine.py`, `geocode.py`, `attach_sources.py`, `redact.py`: merge, place, clean
 - `scripts/build_site.py`, `site/template.html`: the page
 - `scripts/water.py`, `site_map_data.py`: water outlines and parcel layers from US Census TIGER and Wisconsin parcel data (used for the map and `site/genesis.html`)
