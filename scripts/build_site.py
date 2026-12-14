@@ -31,6 +31,11 @@ def headline(g):
 
 def sentence(g):
     who = g.get("applicant") or "An applicant"
+    if g.get("record") == "permit":
+        at = f' at {g["location"]}' if g.get("location") else ""
+        return (f'{who} has filed for a construction site stormwater permit for {g["action"]}{at} in {g["city"]}, {STATE[g["city"]]}. '
+                f'The state needs one before any site of an acre or more is disturbed. '
+                f'The application was received on {fmt(g["meeting_date"])}.')
     when = "is on" if g["meeting_date"] > today.isoformat() else "was on"
     what = g["action"][0].lower() + g["action"][1:] if g["action"] and g["action"] != g["title"] else ""
     ts = [("an " if t[0].lower() in "aeiou" else "a ") + t.lower() for t in g["types"]]
@@ -101,6 +106,7 @@ for g in projects:
               {"@type": "ListItem", "position": 1, "name": NAME, "item": SITE},
               {"@type": "ListItem", "position": 2, "name": g["city"], "item": SITE + "#" + g["city"].lower()},
               {"@type": "ListItem", "position": 3, "name": headline(g), "item": url}]}]
+    permit = g.get("record") == "permit"
     same = [o for o in by_loc.get((g["city"], (g.get("location") or "").lower()), []) if o["id"] != g["id"]]
     page = head(title, desc, url, f'<script type="application/ld+json">{json.dumps(ld)}</script>\n<style>{PAGE_CSS}</style>') + f"""</head>
 <body>
@@ -112,17 +118,17 @@ for g in projects:
 <dl>
 <dt>City</dt><dd>{e(g['city'])}, {STATE[g['city']]}</dd>
 {f"<dt>Location</dt><dd>{e(g['location'])}</dd>" if g.get('location') else ''}
-<dt>Board</dt><dd>{e(g['body'])}</dd>
-<dt>Meeting</dt><dd>{fmt(g['meeting_date'])}{' (upcoming)' if g in upcoming else ''}</dd>
+<dt>{'Source' if permit else 'Board'}</dt><dd>{e(g['body'])}</dd>
+<dt>{'Filed' if permit else 'Meeting'}</dt><dd>{fmt(g['meeting_date'])}{' (upcoming)' if g in upcoming else ''}</dd>
 <dt>Approvals</dt><dd>{''.join(f'<span class="tag">{e(t)}</span>' for t in g['types'])}</dd>
 {f"<dt>Applicant</dt><dd>{e(g['applicant'])}</dd>" if g.get('applicant') else ''}
 </dl>
-<h2>From the agenda</h2>
+<h2>From the {'permit record' if permit else 'agenda'}</h2>
 <blockquote>{e(g['title'])}</blockquote>
-{f'<a class="btn" href="{e(g["source"])}">Open the source agenda</a>' if g.get('source') else ''}
+{f'<a class="btn" href="{e(g["source"])}">Open the source {"permit record" if permit else "agenda"}</a>' if g.get('source') else ''}
 {('<h2>Other items at this address</h2><ul>' + ''.join(f'<li>{fmt(o["meeting_date"])}: {e(o["action"])}</li>' for o in same) + '</ul>') if same else ''}
 </main>
-<footer><div class="wrap">Pulled automatically from public meeting agendas and checked daily. Check the source agenda before relying on it. <a href="../">{NAME}</a></div></footer>
+<footer><div class="wrap">Pulled automatically from public meeting agendas and permit records and checked daily. Check the source before relying on it. <a href="../">{NAME}</a></div></footer>
 </body>
 </html>
 """
@@ -141,11 +147,11 @@ faq = [
     ("How often is it updated?",
      "Every day. Each morning it checks the cities' agenda sites, including agendas already posted for meetings in the next 45 days, so new filings usually appear here before the meeting."),
     ("Which boards does it cover?",
-     "Duluth Planning Commission; Hermantown Planning & Zoning Commission and Hermantown Economic Development Authority; Superior Plan Commission, Common Council and Redevelopment Authority."),
+     "Duluth Planning Commission; Hermantown Planning & Zoning Commission and Hermantown Economic Development Authority; Superior Plan Commission, Common Council and Redevelopment Authority. For Superior it also reads Wisconsin DNR construction stormwater permits."),
     ("What are the newest commercial projects?",
      " ".join(f"{headline(g)}: {g['action'][0].lower() + g['action'][1:]}{' at ' + g['location'] if g.get('location') else ''}, {g['city']} ({fmt(g['meeting_date'])})." for g in top)),
     ("What does it miss?",
-     "Projects that need no public hearing, zoning change or license only appear in building permits, which none of these cities publishes in bulk. A new shop on land already zoned for it may never appear on an agenda."),
+     "Projects that need no public hearing, zoning change or license only appear in building permits, which none of these cities publishes in bulk. A new shop on land already zoned for it may never appear on an agenda. In Superior, Wisconsin's construction stormwater permits fill part of the gap: any site of an acre or more needs one, hearing or not."),
     ("Can I use the data?",
      f"Yes. The full list is published as JSON ({SITE}data/items.json) and CSV ({SITE}data/items.csv). It comes from public records; check the linked source agenda before relying on an item."),
 ]
@@ -178,7 +184,7 @@ page = (tpl.replace("<!--HEAD-->", meta(title, desc, SITE) + f'\n<script type="a
 # ---------- assets, data, crawler files ----------
 shutil.copytree(pathlib.Path(tpl_p).parent / "assets", out / "assets", dirs_exist_ok=True)
 (out / "data").mkdir(exist_ok=True)
-cols = ["id", "city", "body", "meeting_date", "type", "kind", "lead", "applicant", "location", "lat", "lon", "action", "title", "source"]
+cols = ["id", "city", "body", "record", "meeting_date", "type", "kind", "lead", "applicant", "location", "lat", "lon", "action", "title", "source"]
 (out / "data" / "items.json").write_text(json.dumps([{k: i.get(k) for k in cols} for i in items], indent=1))
 buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=cols); w.writeheader(); w.writerows({k: i.get(k) for k in cols} for i in items)
 (out / "data" / "items.csv").write_text(buf.getvalue())
@@ -203,5 +209,6 @@ Each item gives the city, board, meeting date, approval type, applicant (busines
 - Duluth Planning Commission: https://duluth-mn.legistar.com/Calendar.aspx
 - Hermantown Planning & Zoning, HEDA: https://hermantownmn.portal.civicclerk.com/
 - Superior Plan Commission, Common Council, Redevelopment Authority: https://www.superiorwi.gov/AgendaCenter
+- Superior construction stormwater permits (WI DNR): https://apps.dnr.wi.gov/swampereporting/Stormwater/SearchCS
 """)
 print(f"built {out}: index, {len(projects)} project pages, data, sitemap, robots, llms.txt", file=sys.stderr)

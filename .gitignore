@@ -9,3 +9,6 @@ data/all*.json
 public/
 __pycache__/
 data/geocache.json
+data/stormwater.json
+data/stormwater.new.json
+data/stormwater-wi.json

@@ -7,7 +7,8 @@ BUSINESS = re.compile(r"\bCo\.|\b(LLC|L\.L\.C|Inc|Corp|Corporation|Company|Co\.|
                       r"Power|Society|Firm|Authority|Department|Trust|Bank|Hospital|University|College|School|Coffee|Pizza|"
                       r"Smokehaus|Design|Drafting|Bar|Grill|Pub|Tavern|Liquor|Market|Marketplace|Studio|Spa|Salon|Arena|"
                       r"Western|Brewing|Hotel|Clinic|Center|Development|Utilities|Railroad|Railway|Dirt|CHUM|Hanft|Equipment|Supply|"
-                      r"Homes|Enterprises|Investments|Industries|Allete|LLP)\b", re.I)
+                      r"Homes|Enterprises|Investments|Industries|Allete|LLP|Energy|Electric|Mechanical|Transports?|Tranports|Trucking|Lines|Logistics|"
+                      r"Refining|Minerals|Toyota|Peterbilt|Kenworth|Marina|Terminal)\b", re.I)
 PERSON = re.compile(r"^[A-Z][A-Za-z'’.-]+(?: [A-Z]\.?)?(?: [A-Z][A-Za-z'’.-]+)+(?: and [A-Z][A-Za-z'’.-]+(?: [A-Z][A-Za-z'’.-]+)*)?$")
 
 PRIVATE_NAME = re.compile(r"^[A-Z][a-z]+(?: and [A-Z][a-z]+)? [A-Z][A-Za-z'’-]+$")  # "Jane Doe", "Jane and John Doe"

@@ -161,10 +161,11 @@ footer p{margin:0 0 8px;opacity:.9}
 <div><h4>Sources</h4>
 <p><a href="https://duluth-mn.legistar.com/Calendar.aspx">Duluth Planning Commission</a> (Legistar)</p>
 <p><a href="https://hermantownmn.portal.civicclerk.com/">Hermantown Planning &amp; Zoning and HEDA</a> (CivicClerk)</p>
-<p><a href="https://www.superiorwi.gov/AgendaCenter">Superior Plan Commission, Common Council, Redevelopment Authority</a></p></div>
+<p><a href="https://www.superiorwi.gov/AgendaCenter">Superior Plan Commission, Common Council, Redevelopment Authority</a></p>
+<p><a href="https://apps.dnr.wi.gov/swampereporting/Stormwater/SearchCS">Superior construction stormwater permits</a> (WI DNR)</p></div>
 <div><h4>How it works</h4>
 <p>Agendas are checked every morning, including agendas already posted for meetings in the next 45 days. Items are pulled out automatically, so check the source agenda before relying on one.</p>
-<p>Projects that need no hearing or license only appear in building permits, which none of these cities publishes in bulk.</p></div>
+<p>Projects that need no hearing or license only appear in building permits, which none of these cities publishes in bulk. In Superior, state stormwater permits catch part of that: any site of an acre or more needs one.</p></div>
 <div><h4>More</h4>
 <p><a href="genesis.html">Story: Genesis Attachments is buying the city land beside its Connors Point plant</a></p>
 <p>Items filed by private individuals that aren't commercial are left out.</p>
@@ -237,7 +238,7 @@ function card(r) {
   ${isUp(r) ? '<span class="tag up">Upcoming</span>' : isNew(r) ? '<span class="tag">New</span>' : ''}</div>
   <h3>${r.lead ? `<a href="p/${r.id}.html" onclick="event.stopPropagation()">${hi(title)}</a>` : hi(title)}</h3>${sub && sub !== title ? `<p>${hi(sub)}</p>` : ''}
   <div class="row" style="margin-top:8px">${r.location ? `<span>${hi(r.location)}</span>` : ''}${r.types.map(t => `<span class="tag${r.lead ? ' lead' : ''}">${esc(t)}</span>`).join('')}
-  ${r.source ? `<a class="src" href="${esc(r.source)}" onclick="event.stopPropagation()">Agenda</a>` : ''}</div></article>`;
+  ${r.source ? `<a class="src" href="${esc(r.source)}" onclick="event.stopPropagation()">${r.record === 'permit' ? 'Permit' : 'Agenda'}</a>` : ''}</div></article>`;
 }
 let F = [];
 function list() {
