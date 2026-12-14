@@ -50,7 +50,10 @@ Data sources are public records. Not affiliated with any city.
 ## Site features
 
 - Daily scan (11:17 UTC), including agendas already posted for meetings in the next 45 days.
-- Search, city/type/commercial filters, a zoomable map, activity by month; links like `#duluth` open one city.
+- Search, city/type/commercial filters, activity by month; links like `#duluth` open one city.
+- Maps use MapLibre GL 6.14.0 (loaded from jsDelivr only when the map scrolls into view) with keyless base maps:
+  OpenStreetMap streets and USGS The National Map topo, imagery and imagery with labels. The same setup as getoutwi.com.
+  The hero draws its own water outline from `data/water.json`, then fades a faint USGS topo map in behind it once the page has loaded.
 - A static page per commercial project (`/p/<id>.html`) with structured data, plus `sitemap.xml`, `robots.txt`,
   `llms.txt`, and open data at `/data/items.json` and `/data/items.csv`, so search and answer engines can cite it.
 - If Duluth's Legistar is unreachable, the build reuses the previous meeting list (`SKIP_LEGISTAR=1` forces this locally).

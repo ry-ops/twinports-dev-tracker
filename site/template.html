@@ -30,11 +30,13 @@ a{color:inherit}
 /* masthead (mobile first) */
 .hero{background:var(--lake);color:var(--onlake);position:relative;overflow:hidden;isolation:isolate;padding-bottom:28px}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--lake) 40%,transparent),color-mix(in srgb,var(--lake) 85%,transparent) 75%)}
-.heromap{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:.42}
+.heromap{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;opacity:.55}
+.hero .herotiles{position:absolute;inset:0;z-index:-3;pointer-events:none;opacity:0;mix-blend-mode:luminosity;transition:opacity 1.2s}
+.hero.tiles .herotiles{opacity:.3}
+.heromap .hw{transition:opacity 1.2s}.hero.tiles .heromap .hw{opacity:.35}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
-.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;text-decoration:none;font-size:16px;font-stretch:110%;line-height:1.15}
-.brand img{width:36px;height:36px;border-radius:9px;flex:none}
-.brand span{max-width:12ch}
+.brand{display:flex;align-items:center;min-height:44px;margin-inline-end:auto;text-decoration:none;font-size:13px;font-stretch:112%;line-height:1.2;text-transform:uppercase;letter-spacing:.06em}
+.brand span{max-width:15em}
 .hero select,.menu-btn{min-height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.35);background:rgb(255 255 255/.1);color:#fff}
 .theme select{padding:6px 10px;font-size:15px}
 .theme option{color:var(--ink);background:var(--card)}
@@ -51,7 +53,7 @@ a{color:inherit}
 .figs div{font-size:13px;opacity:.95;line-height:1.3}.figs b{display:block;font:800 26px/1.05 Archivo,sans-serif;font-stretch:115%}
 .figs .hot b{color:#ffb4a6}
 @media(min-width:760px){
-  .brand span{max-width:none}
+  .brand{font-size:14px}.brand span{max-width:12em}
   .menu-btn{display:none}
   .nav,.nav.open{display:flex;flex-direction:row;flex-basis:auto;order:0;gap:4px;padding:0;margin:0;border:0}
   .nav a{min-height:44px;padding:0 12px;border:0;border-radius:99px}
@@ -59,9 +61,10 @@ a{color:inherit}
   .figs{display:flex;flex-wrap:wrap;gap:12px 40px}.figs div{font-size:14px}.figs b{font-size:36px}
 }
 @media(min-width:1000px){
+  .brand{font-size:15px}.brand span{max-width:none}
   .hero{padding-bottom:40px}
-  .heromap{top:68px;left:auto;width:62%;height:calc(100% - 68px);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
-  .hero::before{background:linear-gradient(90deg,var(--lake) 30%,color-mix(in srgb,var(--lake) 30%,transparent) 80%)}
+  .heromap{opacity:.8}
+  .hero::before{background:linear-gradient(90deg,color-mix(in srgb,var(--lake) 72%,transparent) 25%,color-mix(in srgb,var(--lake) 45%,transparent) 55%,color-mix(in srgb,var(--lake) 8%,transparent))}
   .hero h1,.hero .lede{max-width:min(60ch,58%)}
 }
 @media(min-width:900px){[id]{scroll-margin-top:84px}}
@@ -86,10 +89,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative}
 @media(min-width:900px){.mapbox{position:sticky;top:84px;align-self:start}}
-#map{width:100%;aspect-ratio:1/1;max-height:76vh;display:block;background:var(--land);border-radius:14px;touch-action:none;cursor:grab}
-#map.drag{cursor:grabbing}
-.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
-.zoom button{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:0 1px 3px rgb(0 0 0/.15)}
+#map{width:100%;aspect-ratio:1/1;max-height:76vh;display:block;background:var(--land);border-radius:14px;overflow:hidden;position:relative}
+.mapctl{display:flex;flex-direction:column;gap:6px;background:none!important;box-shadow:none!important}
+.mapctl select,.mapctl button{min-height:36px;font:600 14px Inter,sans-serif;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.mapctl button{justify-content:center}
+.mapfail{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:24px;text-align:center;color:var(--mut)}
+.maplibregl-popup-content{font:14px/1.4 Inter,sans-serif;color:#0d2a33;padding:10px 14px;border-radius:10px}
+.maplibregl-popup-content b{display:block;font:700 15px/1.25 Archivo,sans-serif;font-stretch:108%}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 .results-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 #count{font-size:14px;color:var(--mut)}
@@ -138,10 +144,8 @@ footer p{margin:0 0 8px;opacity:.9}
 .maker .by svg{width:auto;height:30px}
 .maker a{display:inline-flex;align-items:center;min-height:44px}
 
-/* map animation */
-.pt{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+/* hero map animation */
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
-@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -151,7 +155,7 @@ footer p{margin:0 0 8px;opacity:.9}
 <svg class="heromap" id="heromap" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
 <div class="wrap">
 <div class="topbar">
-<a class="brand" href="./"><img src="assets/favicon.svg" alt=""><span>Twin Ports development tracker</span></a>
+<a class="brand" href="./"><span>Twin Ports development tracker</span></a>
 <nav class="nav" id="nav" aria-label="Sections">
 <a href="#projects">Projects</a><a href="#mapsec">Map</a><a href="#activity">Activity</a><a href="#questions">Questions</a><a href="#sources">Sources</a>
 </nav>
@@ -174,9 +178,8 @@ footer p{margin:0 0 8px;opacity:.9}
 
 <div class="wrap main">
 <div class="mapbox" id="mapsec">
-<svg id="map" role="img" aria-label="Map of Duluth, Hermantown and Superior with project locations"></svg>
-<div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zreset" aria-label="Show whole area">⤢</button></div>
-<p class="note">Drag to pan, scroll or use + and − to zoom. Items listed only by parcel number or a road intersection aren't on the map.</p>
+<div id="map" role="region" aria-label="Map of Duluth, Hermantown and Superior with project locations"></div>
+<p class="note">Drag to pan, scroll or pinch to zoom, and switch between streets, topo and satellite in the corner. Items listed only by parcel number or a road intersection aren't on the map.</p>
 </div>
 <div id="projects">
 <div class="results-head"><h2 id="rtitle">Commercial projects</h2><span id="count"></span></div>
@@ -203,7 +206,8 @@ footer p{margin:0 0 8px;opacity:.9}
 <p><a href="https://duluth-mn.legistar.com/Calendar.aspx">Duluth Planning Commission</a> (Legistar)</p>
 <p><a href="https://hermantownmn.portal.civicclerk.com/">Hermantown Planning &amp; Zoning and HEDA</a> (CivicClerk)</p>
 <p><a href="https://www.superiorwi.gov/AgendaCenter">Superior Plan Commission, Common Council, Redevelopment Authority</a></p>
-<p><a href="https://apps.dnr.wi.gov/swampereporting/Stormwater/SearchCS">Superior construction stormwater permits</a> (WI DNR)</p></div>
+<p><a href="https://apps.dnr.wi.gov/swampereporting/Stormwater/SearchCS">Superior construction stormwater permits</a> (WI DNR)</p>
+<p>Maps: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, drawn with <a href="https://maplibre.org">MapLibre</a>.</p></div>
 <div><h4>How it works</h4>
 <p>Agendas are checked every morning, including agendas already posted for meetings in the next 45 days. Items are pulled out automatically, so check the source agenda before relying on one.</p>
 <p>Projects that need no hearing or license only appear in building permits, which none of these cities publishes in bulk. In Superior, state stormwater permits catch part of that: any site of an acre or more needs one.</p></div>
@@ -320,66 +324,122 @@ function select(id, fly) {
   S.sel = S.sel === id ? null : id;
   document.querySelectorAll('.card').forEach(c => c.classList.toggle('on', c.dataset.id === S.sel));
   const r = R.find(r => r.id === S.sel);
-  if (fly && r && r.lat) { const [x, y] = P0(r.lon, r.lat); V.z = Math.max(V.z, 4); V.x = W / 2 - x * V.z; V.y = H / 2 - y * V.z; view(); }
+  if (pop) { pop.remove(); pop = null; }
+  if (fly && r && r.lat) flyTo(r);
   points();
   if (!fly && r) { const c = document.querySelector(`.card[data-id="${r.id}"]`); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 
-// map: geometry drawn once in base coordinates, pan and zoom by transform
-const svg = $('map'); let W = 0, H = 0, s0 = 1;
+// map: MapLibre GL with the same keyless base maps as getoutwi.com (USGS The National Map, OpenStreetMap).
+// MapLibre (about 800 KB) loads only when the map is about to scroll into view.
 const B = [-92.34, 46.645, -91.96, 46.875], K = Math.cos(46.76 * Math.PI / 180);
-const P0 = (lon, lat) => [(lon - B[0]) * K * s0 + (W - (B[2] - B[0]) * K * s0) / 2, (B[3] - lat) * s0 + (H - (B[3] - B[1]) * s0) / 2];
-const V = { x: 0, y: 0, z: 1 }; let fitted = false;
-const LABELS = [['Duluth', -92.13, 46.80], ['Hermantown', -92.265, 46.818], ['Superior', -92.075, 46.69], ['Lake Superior', -92.02, 46.835], ['St. Louis Bay', -92.16, 46.735]];
-function base() {
-  W = svg.clientWidth; H = svg.clientHeight; if (!W) return;
-  s0 = Math.min(W / ((B[2] - B[0]) * K), H / (B[3] - B[1]));
-  const path = WATER.map(r => 'M' + r.map(p => P0(p[0], p[1]).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = `<g id="vw"><path d="${path}" fill="var(--water)" fill-rule="evenodd"/><g id="lb"></g><g id="pts"></g></g>`;
-  if (!fitted && S.city) { fitted = true; fitTo(F.filter(r => r.lat)); } else view();
-}
-function view() {
-  const g = svg.querySelector('#vw'); if (!g) return;
-  g.setAttribute('transform', `translate(${V.x.toFixed(1)},${V.y.toFixed(1)}) scale(${V.z})`);
-  svg.querySelector('#lb').innerHTML = LABELS.map(([t, lo, la]) => { const [x, y] = P0(lo, la); return `<text x="${x}" y="${y}" font-size="${14 / V.z}" font-family="Archivo,sans-serif" font-weight="700" fill="var(--mut)" text-anchor="middle" pointer-events="none">${t}</text>`; }).join('');
-  points();
-}
-let drawn = false;
+const USGS = n => `https://basemap.nationalmap.gov/arcgis/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
+const USGS_ATTR = '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>';
+const BASEMAPS = {
+  streets: { label: 'Streets', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], max: 19, attr: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  topo: { label: 'Topo', tiles: [USGS('USGSTopo')], max: 16, attr: USGS_ATTR },
+  satellite: { label: 'Satellite', tiles: [USGS('USGSImageryOnly')], max: 16, attr: USGS_ATTR },
+  hybrid: { label: 'Satellite + labels', tiles: [USGS('USGSImageryTopo')], max: 16, attr: USGS_ATTR },
+};
+// pinned like getoutwi (6.14.0 has the CVE-2026-85061 fix); the CSS is checked against its SHA-384,
+// dynamic import() has no integrity check
+const MAPLIBRE = 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.14.0/dist/';
+const MAPLIBRE_CSS_SRI = 'sha384-1TZtfVz7qtwR5vD7cMwjGT+9uiK4lqE3pbUOPwYO6OCpb+TYP0S9vLIhG02JCU04';
+let mapLib = null;
+const loadMapLib = () => mapLib ||= new Promise((ok, fail) => {
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = MAPLIBRE + 'maplibre-gl.css';
+  css.integrity = MAPLIBRE_CSS_SRI; css.crossOrigin = 'anonymous'; document.head.appendChild(css);
+  import(MAPLIBRE + 'maplibre-gl.mjs').then(ok).catch(err => { mapLib = null; css.remove(); fail(err); });
+});
+// pins sit on light base maps in both themes, so they use the light-theme city colors
+const PIN = { Duluth: '#2457c5', Hermantown: '#0c8a5b', Superior: '#b8640f' }, HULL = '#e03c28';
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const baseOf = () => { try { const b = localStorage.getItem('tp-basemap'); if (BASEMAPS[b]) return b; } catch (e) {} return 'streets'; };
+let map = null, pop = null;
+const geo = () => ({ type: 'FeatureCollection', features: F.filter(r => r.lat).map(r => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
+  properties: { id: r.id, city: r.city, lead: r.lead ? 1 : 0, ring: r.lead && (isUp(r) || isNew(r)) ? 1 : 0 } })) });
 function points() {
-  const g = svg.querySelector('#pts'); if (!g) return;
-  const z = V.z, vis = F.filter(r => r.lat).sort((a, b) => a.lead - b.lead || (a.id === S.sel) - (b.id === S.sel));
-  g.innerHTML = vis.map((r, i) => {
-    const [x, y] = P0(r.lon, r.lat), sel = r.id === S.sel, rad = (r.lead ? 7 : 5) * (sel ? 1.6 : 1) / z;
-    const ring = (isUp(r) || isNew(r)) && r.lead ? `<circle class="pulse" cx="${x}" cy="${y}" r="${rad}" fill="none" stroke="var(--hull)" stroke-width="${2 / z}"/>` : '';
-    return `${ring}<circle class="${drawn ? '' : 'pt'}" style="animation-delay:${drawn ? 0 : Math.min(i * 12, 900)}ms;cursor:pointer" data-id="${r.id}" cx="${x}" cy="${y}" r="${rad}" fill="${CVAR[r.city]}" stroke="${r.lead ? 'var(--hull)' : 'var(--land)'}" stroke-width="${(r.lead ? 2.5 : 1.5) / z}"><title>${esc((r.applicant ? r.applicant + ': ' : '') + r.action)}</title></circle>`;
-  }).join('');
-  drawn = true;
+  if (!map || !map.getSource('pins')) return;
+  map.getSource('pins').setData(geo());
+  map.setFilter('pins-sel', ['==', ['get', 'id'], S.sel || '']);
 }
 function fitTo(rs) {
-  if (!rs.length || !W) { V.x = 0; V.y = 0; V.z = 1; return view(); }
-  const xy = rs.map(r => P0(r.lon, r.lat)), xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
-  const bw = Math.max(...xs) - Math.min(...xs) + 80, bh = Math.max(...ys) - Math.min(...ys) + 80;
-  V.z = Math.min(8, Math.max(1, Math.min(W / bw, H / bh)));
-  V.x = W / 2 - (Math.min(...xs) + Math.max(...xs)) / 2 * V.z; V.y = H / 2 - (Math.min(...ys) + Math.max(...ys)) / 2 * V.z; view();
+  if (!map) return;
+  const lo = rs.map(r => r.lon), la = rs.map(r => r.lat);
+  const bb = rs.length ? [[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]] : [[B[0], B[1]], [B[2], B[3]]];
+  map.fitBounds(bb, { padding: 50, maxZoom: 15, duration: still.matches ? 0 : 700 });
 }
-function zoomAt(f, cx = W / 2, cy = H / 2) { const z = Math.min(40, Math.max(1, V.z * f)); V.x = cx - (cx - V.x) * z / V.z; V.y = cy - (cy - V.y) * z / V.z; V.z = z; view(); }
-$('zin').onclick = () => zoomAt(1.6); $('zout').onclick = () => zoomAt(1 / 1.6); $('zreset').onclick = () => { V.x = 0; V.y = 0; V.z = 1; view(); };
-svg.addEventListener('wheel', e => { e.preventDefault(); const b = svg.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - b.left, e.clientY - b.top); }, { passive: false });
-let drag = null;
-svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y, moved: false }; svg.setPointerCapture(e.pointerId); });
-svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; svg.classList.add('drag'); } V.x = drag.vx + dx; V.y = drag.vy + dy; if (drag.moved) view(); });
-svg.addEventListener('pointerup', e => {
-  svg.classList.remove('drag');
-  if (drag && !drag.moved) { const t = document.elementFromPoint(e.clientX, e.clientY); const id = t && t.dataset && t.dataset.id; if (id) select(id, false); }
-  drag = null;
-});
-const ro = new ResizeObserver(base); ro.observe(svg);
+function flyTo(r) { if (map) map.easeTo({ center: [r.lon, r.lat], zoom: Math.max(map.getZoom(), 14), duration: still.matches ? 0 : 700 }); }
+function dimForTheme() {
+  if (!map) return;
+  const t = document.documentElement.dataset.theme, dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  for (const k of Object.keys(BASEMAPS)) map.setPaintProperty('base-' + k, 'raster-brightness-max', dark ? 0.82 : 1);
+}
+function initMap(ml) {
+  const sources = {}, base = baseOf();
+  for (const [k, b] of Object.entries(BASEMAPS)) sources[k] = { type: 'raster', tiles: b.tiles, tileSize: 256, maxzoom: b.max, attribution: b.attr };
+  map = new ml.Map({
+    container: 'map', bounds: [[B[0], B[1]], [B[2], B[3]]], fitBoundsOptions: { padding: 10 }, attributionControl: { compact: true },
+    style: { version: 8, sources, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e9efee' } },
+      ...Object.keys(BASEMAPS).map(k => ({ id: 'base-' + k, type: 'raster', source: k, layout: { visibility: k === base ? 'visible' : 'none' } }))] },
+  });
+  // base map picker and "whole area", stacked above the zoom buttons
+  const el = document.createElement('div'); el.className = 'mapctl maplibregl-ctrl';
+  el.innerHTML = `<select aria-label="Base map">${Object.entries(BASEMAPS).map(([k, b]) => `<option value="${k}"${k === base ? ' selected' : ''}>${b.label}</option>`).join('')}</select><button type="button">Whole area</button>`;
+  el.querySelector('select').addEventListener('change', e => {
+    for (const k of Object.keys(BASEMAPS)) map.setLayoutProperty('base-' + k, 'visibility', k === e.target.value ? 'visible' : 'none');
+    try { localStorage.setItem('tp-basemap', e.target.value); } catch (er) {}
+  });
+  el.querySelector('button').addEventListener('click', () => fitTo([]));
+  map.addControl({ onAdd: () => el, onRemove: () => el.remove() }, 'top-right');
+  map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+  map.once('style.load', () => {
+    map.addSource('pins', { type: 'geojson', data: geo() });
+    map.addLayer({ id: 'pins-pulse', type: 'circle', source: 'pins', filter: ['==', ['get', 'ring'], 1], paint: { 'circle-radius': 8, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': HULL, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } });
+    map.addLayer({ id: 'pins', type: 'circle', source: 'pins', layout: { 'circle-sort-key': ['get', 'lead'] }, paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['==', ['get', 'lead'], 1], 6, 4], 15, ['case', ['==', ['get', 'lead'], 1], 10, 7]],
+      'circle-color': ['match', ['get', 'city'], 'Duluth', PIN.Duluth, 'Hermantown', PIN.Hermantown, PIN.Superior],
+      'circle-stroke-color': ['case', ['==', ['get', 'lead'], 1], HULL, '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'lead'], 1], 2.5, 1.5] } });
+    map.addLayer({ id: 'pins-sel', type: 'circle', source: 'pins', filter: ['==', ['get', 'id'], S.sel || ''], paint: { 'circle-radius': 14, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': HULL, 'circle-stroke-width': 3 } });
+    dimForTheme();
+    if (S.city) fitTo(F.filter(r => r.lat));
+    // new and upcoming commercial projects pulse, like the hero map (not with reduced motion)
+    const pulse = now => {
+      if (!still.matches && map.getLayer('pins-pulse')) {
+        const t = (now % 2200) / 2200;
+        map.setPaintProperty('pins-pulse', 'circle-radius', 8 + 18 * t);
+        map.setPaintProperty('pins-pulse', 'circle-stroke-opacity', 0.75 * (1 - t));
+      }
+      requestAnimationFrame(pulse);
+    };
+    requestAnimationFrame(pulse);
+  });
+  map.on('click', 'pins', e => {
+    const id = e.features[0].properties.id, r = R.find(r => r.id === id); if (!r) return;
+    select(id, false);
+    if (S.sel !== id) return;
+    const box = document.createElement('div'), b = document.createElement('b');
+    b.textContent = r.applicant || r.action; box.append(b, `${r.city} · ${fmt(r.meeting_date)}`);
+    pop = new ml.Popup({ maxWidth: '260px', offset: 12 }).setLngLat([r.lon, r.lat]).setDOMContent(box).addTo(map);
+  });
+  map.on('mouseenter', 'pins', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'pins', () => { map.getCanvas().style.cursor = ''; });
+}
+themeSel.addEventListener('input', dimForTheme);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dimForTheme);
+function mapFailed() {
+  $('map').innerHTML = '<div class="mapfail"><p>The map didn’t load. Every project is still in the list.</p><button type="button">Try again</button></div>';
+  $('map').querySelector('button').addEventListener('click', startMap);
+}
+function startMap() { loadMapLib().then(ml => { $('map').innerHTML = ''; initMap(ml); }, mapFailed); }
+new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); startMap(); } }, { rootMargin: '400px' }).observe($('map'));
 
-// hero map: the same harbor and projects, drawn once behind the headline (the hero is dark in both themes)
+// hero map: the same harbor and projects behind the whole hero (the hero is dark in both themes).
+// The drawing shows at once; once the page has loaded, the topo base map from the project map fades in
+// under it, so the map runs edge to edge. Without it (Save-Data, or the tiles can't load) the drawing stays.
 (() => {
-  const hm = $('heromap'), S0 = 1000, hw = (B[2] - B[0]) * K * S0, hh = (B[3] - B[1]) * S0;
-  const P = (lon, lat) => [((lon - B[0]) * K * S0).toFixed(1), ((B[3] - lat) * S0).toFixed(1)];
+  const hero = document.querySelector('.hero'), hm = $('heromap'), S0 = 1000, KS = K * S0;
+  const P = (lon, lat) => [((lon - B[0]) * KS).toFixed(1), ((B[3] - lat) * S0).toFixed(1)];
   const HC = { Duluth: '#8fb2ff', Hermantown: '#5fe0a8', Superior: '#ffb460' };
   const water = WATER.map(r => 'M' + r.map(p => P(p[0], p[1]).join(',')).join('L') + 'Z').join('');
   const pts = R.filter(r => r.lat).sort((a, b) => a.lead - b.lead).map(r => {
@@ -387,13 +447,38 @@ const ro = new ResizeObserver(base); ro.observe(svg);
     const ring = r.lead && (isUp(r) || isNew(r)) ? `<circle class="pulse" cx="${x}" cy="${y}" r="2.4" fill="none" stroke="#ffb4a6" stroke-width=".8"/>` : '';
     return ring + (r.lead ? `<circle cx="${x}" cy="${y}" r="2.4" fill="${HC[r.city]}" stroke="#fff" stroke-width=".7"/>` : `<circle cx="${x}" cy="${y}" r="1.4" fill="${HC[r.city]}" opacity=".8"/>`);
   }).join('');
-  const labels = [['Duluth', -92.13, 46.80], ['Hermantown', -92.265, 46.818], ['Superior', -92.075, 46.69], ['Lake Superior', -92.02, 46.835]]
+  const labels = [['Duluth', -92.13, 46.80], ['Hermantown', -92.265, 46.818], ['Superior', -92.075, 46.69], ['Lake Superior', -91.93, 46.77]]
     .map(([t, lo, la]) => { const [x, y] = P(lo, la); return `<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`; }).join('');
-  hm.setAttribute('viewBox', `0 0 ${hw.toFixed(0)} ${hh.toFixed(0)}`);
-  const wide = matchMedia('(min-width:1000px)'), fit = () => hm.setAttribute('preserveAspectRatio', wide.matches ? 'xMaxYMid meet' : 'xMidYMid slice');
-  fit(); wide.addEventListener('change', fit);
-  hm.innerHTML = `<path d="${water}" fill="rgb(159 211 230/.22)" stroke="rgb(255 255 255/.45)" stroke-width=".4" fill-rule="evenodd"/>` +
-    `<g font-family="Archivo,sans-serif" font-weight="700" font-size="7" fill="rgb(255 255 255/.75)" letter-spacing=".4">${labels}</g>${pts}`;
+  hm.innerHTML = `<path class="hw" d="${water}" fill="rgb(159 211 230/.26)" stroke="rgb(255 255 255/.3)" stroke-width=".4" fill-rule="evenodd"/>` +
+    `<g font-family="Archivo,sans-serif" font-weight="700" font-size="7" fill="rgb(255 255 255/.78)" letter-spacing=".4">${labels}</g>${pts}`;
+  // frame: the harbor and every project always show, sized to the hero's height; on wide screens the
+  // harbor sits right of the headline. The drawn water stops at the county line out in Lake Superior
+  // (about 91.81°W), so the frame never runs past it.
+  const [fx0, fy0] = P(-92.33, 46.86).map(Number), [fx1, fy1] = P(-91.99, 46.655).map(Number), east = +P(-91.81, 0)[0];
+  let view = null, tiles = null;
+  const frame = () => {
+    const w = hero.clientWidth, h = hero.clientHeight; if (!w || !h) return;
+    const s = Math.min(w / (fx1 - fx0), h / (fy1 - fy0)), vw = w / s, vh = h / s;
+    const cx = Math.min((fx0 + fx1) / 2 - (w >= 1000 ? 0.12 * vw : 0), east - vw / 2), cy = (fy0 + fy1) / 2;
+    hm.setAttribute('viewBox', [cx - vw / 2, cy - vh / 2, vw, vh].map(v => v.toFixed(1)).join(' '));
+    // the same view for the tiles: centre, and the zoom at which vw/KS degrees of longitude span w pixels
+    view = { center: [B[0] + cx / KS, B[3] - cy / S0], zoom: Math.log2(w * 360 / (512 * vw / KS)) };
+    if (tiles) tiles.jumpTo(view);
+  };
+  frame(); new ResizeObserver(frame).observe(hero);
+  const later = () => {
+    if (navigator.connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches) return;
+    loadMapLib().then(ml => {
+      const el = document.createElement('div'); el.className = 'herotiles'; el.setAttribute('aria-hidden', 'true'); hero.prepend(el);
+      const b = BASEMAPS.topo;
+      tiles = new ml.Map({ container: el, ...view, interactive: false, attributionControl: false, fadeDuration: 0,
+        style: { version: 8, sources: { topo: { type: 'raster', tiles: b.tiles, tileSize: 256, maxzoom: b.max } }, layers: [{ id: 'topo', type: 'raster', source: 'topo' }] } });
+      let got = false;
+      tiles.on('data', e => { if (e.dataType === 'source' && e.tile) got = true; });
+      tiles.once('idle', () => { if (got) hero.classList.add('tiles'); });
+    }, () => {});
+  };
+  if (document.readyState === 'complete') setTimeout(later, 300); else addEventListener('load', () => setTimeout(later, 300));
 })();
 
 // activity by month (last 12 months plus upcoming)
