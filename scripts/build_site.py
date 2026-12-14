@@ -51,8 +51,7 @@ PAGE_CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#081a20);--ink:
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
 a{color:inherit}.wrap{max-width:860px;margin:0 auto;padding:0 18px}
 header{background:var(--lake);color:#fff;padding:10px 0}header .wrap{display:flex;align-items:center;gap:10px}
-header a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:750 16px/1.15 Archivo,sans-serif;font-stretch:115%;margin-inline-end:auto;min-height:44px}
-header img{width:34px;height:34px;border-radius:8px;flex:none}
+header a{display:inline-flex;align-items:center;text-decoration:none;font:750 15px/1.15 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase;letter-spacing:.06em;margin-inline-end:auto;min-height:44px}
 header select{flex:none;min-height:44px;padding:6px 10px;font:15px Inter,sans-serif;border-radius:12px;border:1px solid rgb(255 255 255/.35);background:rgb(255 255 255/.1);color:#fff}
 header option{color:var(--ink);background:var(--bg)}
 main{padding:28px 0 40px}.crumb{font-size:14px;color:var(--mut)}
@@ -128,7 +127,7 @@ for g in projects:
     same = [o for o in by_loc.get((g["city"], (g.get("location") or "").lower()), []) if o["id"] != g["id"]]
     page = head(title, desc, url, f'<script type="application/ld+json">{json.dumps(ld)}</script>\n<style>{PAGE_CSS}</style>') + f"""</head>
 <body>
-<header><div class="wrap"><a href="../"><img src="../assets/favicon.svg" alt="">{NAME}</a>{THEME_PICK}</div></header>
+<header><div class="wrap"><a href="../">{NAME}</a>{THEME_PICK}</div></header>
 <main class="wrap">
 <div class="crumb"><a href="../">All projects</a> › <a href="../#{g['city'].lower()}">{e(g['city'])}</a></div>
 <h1>{e(headline(g))}</h1>
