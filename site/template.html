@@ -24,7 +24,7 @@ h1,h2,.brand{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:
 h1{font-size:clamp(30px,5vw,52px);max-width:22ch}h2{font-size:clamp(22px,3vw,30px)}
 a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+:root{--gut:20px}@media(min-width:760px){:root{--gut:28px}}@media(min-width:1000px){:root{--gut:32px}}.wrap{max-width:1240px;margin:0 auto;padding-inline:max(var(--gut),env(safe-area-inset-left)) max(var(--gut),env(safe-area-inset-right))}
 :focus-visible{outline:3px solid var(--hull);outline-offset:2px}
 
 /* masthead (mobile first) */
@@ -85,7 +85,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .lead-toggle[aria-pressed=true]{background:var(--hull);border-color:var(--hull);color:#fff}
 
 /* main */
-.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:20px 0 28px}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding-block:20px 28px}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative}
 @media(min-width:900px){.mapbox{position:sticky;top:84px;align-self:start}}
@@ -97,8 +97,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .maplibregl-popup-content{font:14px/1.4 Inter,sans-serif;color:#0d2a33;padding:10px 14px;border-radius:10px}
 .maplibregl-popup-content b{display:block;font:700 15px/1.25 Archivo,sans-serif;font-stretch:108%}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
-.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
-#count{font-size:14px;color:var(--mut)}
+.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:10px}
+#count{font-size:14px;color:var(--mut);white-space:nowrap}
 #list{display:grid;gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--mut)}
@@ -125,6 +125,7 @@ mark{background:color-mix(in srgb,var(--hull) 22%,transparent);color:inherit;bor
 .mo[aria-pressed=true] .stack{outline:3px solid var(--hull);outline-offset:2px}
 .mo.dim .stack{opacity:.35}
 .mlab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+@media(max-width:480px){#months,.mlab{gap:3px}.mlab{font-size:11px;letter-spacing:-.01em}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -461,6 +462,9 @@ new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.
     const s = Math.min(w / (fx1 - fx0), h / (fy1 - fy0)), vw = w / s, vh = h / s;
     const cx = Math.min((fx0 + fx1) / 2 - (w >= 1000 ? 0.12 * vw : 0), east - vw / 2), cy = (fy0 + fy1) / 2;
     hm.setAttribute('viewBox', [cx - vw / 2, cy - vh / 2, vw, vh].map(v => v.toFixed(1)).join(' '));
+    // keep place names off the screen edges: a name that would cross the side gutter is hidden
+    const gut = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gut')) || 20) / s;
+    hm.querySelectorAll('g text').forEach(t => { const b = t.getBBox(); t.style.visibility = b.x < cx - vw / 2 + gut || b.x + b.width > cx + vw / 2 - gut ? 'hidden' : ''; });
     // the same view for the tiles: centre, and the zoom at which vw/KS degrees of longitude span w pixels
     view = { center: [B[0] + cx / KS, B[3] - cy / S0], zoom: Math.log2(w * 360 / (512 * vw / KS)) };
     if (tiles) tiles.jumpTo(view);

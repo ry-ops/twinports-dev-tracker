@@ -49,7 +49,7 @@ def sentence(g):
 PAGE_CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#081a20);--ink:light-dark(#0d2a33,#e3eef1);--mut:light-dark(#4b6770,#94adb5);--lake:light-dark(#0b4f5c,#0a3a44);--hull:#e03c28;--line:light-dark(#d3e1e4,#1f3d46);--ice:light-dark(#eef5f6,#0e252c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
-a{color:inherit}.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+a{color:inherit}:root{--gut:20px}@media(min-width:760px){:root{--gut:28px}}@media(min-width:1000px){:root{--gut:32px}}.wrap{max-width:860px;margin:0 auto;padding-inline:max(var(--gut),env(safe-area-inset-left)) max(var(--gut),env(safe-area-inset-right))}
 header{background:var(--lake);color:#fff;padding:10px 0}header .wrap{display:flex;align-items:center;gap:10px}
 header a{display:inline-flex;align-items:center;text-decoration:none;font:750 15px/1.15 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase;letter-spacing:.06em;margin-inline-end:auto;min-height:44px}
 header select{flex:none;min-height:44px;padding:6px 10px;font:15px Inter,sans-serif;border-radius:12px;border:1px solid rgb(255 255 255/.35);background:rgb(255 255 255/.1);color:#fff}
